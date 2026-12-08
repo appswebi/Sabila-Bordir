@@ -1,0 +1,2430 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#F5A623">
+  <title>Sabila Bordir - Aplikasi Kerja & Absensi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Pustaka Ikon Vektor Profesional (Lucide Icons) -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    /* =========================================================================
+       DESIGN SYSTEM: Clean Light-Mode Modern Mobile App + Amber Gold (#F5A623)
+       ========================================================================= */
+    :root {
+      --bg-page: #F4F5F7;
+      --bg-app: #F8F9FA;
+      --bg-card: #FFFFFF;
+      --amber: #F5A623;
+      --amber-hover: #E09212;
+      --amber-soft: #FFF7E6;
+      --amber-border: #FFE2A8;
+      --text-dark: #111111;
+      --text-body: #2C3137;
+      --text-muted: #6C757D;
+      --border-light: #EAECF0;
+      --success: #16A34A;
+      --success-soft: #DCFCE7;
+      --danger: #DC2626;
+      --danger-soft: #FEE2E2;
+      --warning: #D97706;
+      --warning-soft: #FEF3C7;
+      --shadow-card: 0 8px 24px rgba(17, 17, 17, 0.05);
+      --shadow-amber: 0 8px 20px rgba(245, 166, 35, 0.32);
+      --radius-card: 18px;
+      --radius-input: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-dark);
+      line-height: 1.5;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Kontainer Mobile-First Terpusat */
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background-color: var(--bg-app);
+      position: relative;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.07);
+      padding-bottom: 94px;
+      overflow-x: hidden;
+    }
+
+    /* =========================================================================
+       KOMPONEN UMUM: CARD, TOMBOL, FORM, BADGE, MODAL & TOAST
+       ========================================================================= */
+    .card {
+      background-color: var(--bg-card);
+      border-radius: var(--radius-card);
+      padding: 18px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-card);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: var(--radius-input);
+      border: none;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.16s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-sm {
+      padding: 8px 12px;
+      font-size: 12px;
+      border-radius: 10px;
+      width: auto;
+    }
+
+    .btn-primary {
+      background-color: var(--amber);
+      color: var(--text-dark);
+      box-shadow: var(--shadow-amber);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--amber-hover);
+    }
+
+    .btn-dark {
+      background-color: var(--text-dark);
+      color: #FFFFFF;
+    }
+
+    .btn-dark:hover {
+      background-color: #272B30;
+    }
+
+    .btn-outline {
+      background-color: #FFFFFF;
+      color: var(--text-dark);
+      border: 1.5px solid var(--border-light);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--amber);
+      background-color: var(--amber-soft);
+    }
+
+    .btn-success {
+      background-color: var(--success);
+      color: #FFFFFF;
+    }
+
+    .btn-danger {
+      background-color: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-body);
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius-input);
+      border: 1.5px solid var(--border-light);
+      background-color: #FFFFFF;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-dark);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .form-control:focus {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.18);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-amber { background: var(--amber-soft); color: #9A6100; }
+    .badge-success { background: var(--success-soft); color: var(--success); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+    .badge-warning { background: var(--warning-soft); color: var(--warning); }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2.5px solid rgba(17, 17, 17, 0.2);
+      border-top-color: currentColor;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Custom Toast Notification (Pengganti alert() browser) */
+    .toast-banner {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      background-color: var(--text-dark);
+      color: #FFFFFF;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+      z-index: 9999;
+      max-width: 90%;
+      width: max-content;
+      text-align: center;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, visibility 0.25s ease;
+      border-bottom: 3px solid var(--amber);
+    }
+
+    .toast-banner.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* Custom Modal Backdrop */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 17, 17, 0.6);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 9990;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+      animation: popUp 0.2s ease;
+    }
+
+    @keyframes popUp {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* =========================================================================
+       PORTAL LOGIN SCREEN
+       ========================================================================= */
+    .login-screen {
+      padding: 36px 20px 24px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F8F9FA 100%);
+    }
+
+    .brand-hero {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .brand-logo-box {
+      width: 82px;
+      height: 82px;
+      border-radius: 24px;
+      margin: 0 auto 14px;
+      background: linear-gradient(135deg, #FFB800 0%, #F5A623 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-amber);
+      overflow: hidden;
+    }
+
+    .brand-logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .brand-logo-initials {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text-dark);
+      letter-spacing: -0.5px;
+    }
+
+    .brand-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-dark);
+      letter-spacing: -0.4px;
+    }
+
+    .brand-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .role-badge-info {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background-color: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: #8F5B00;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* =========================================================================
+       TOP HEADER & CONTENT AREA
+       ========================================================================= */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-logo-mini {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--amber);
+      color: var(--text-dark);
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .header-logo-mini img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .header-title-wrap h1 {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-dark);
+      line-height: 1.2;
+    }
+
+    .header-title-wrap span {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .header-role-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background-color: var(--text-dark);
+      color: var(--amber);
+    }
+
+    .content-area {
+      padding: 16px;
+    }
+
+    /* =========================================================================
+       HERO FINANCE CARD & QUICK ACTIONS GRID
+       ========================================================================= */
+    .hero-finance-card {
+      background: linear-gradient(135deg, #1A1D1F 0%, #111111 100%);
+      color: #FFFFFF;
+      border-radius: 22px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 14px 30px rgba(17, 17, 17, 0.16);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-finance-card::after {
+      content: '';
+      position: absolute;
+      top: -35px;
+      right: -35px;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: rgba(245, 166, 35, 0.16);
+      pointer-events: none;
+    }
+
+    .hero-greeting {
+      font-size: 12px;
+      color: #A0A6AE;
+      margin-bottom: 8px;
+    }
+
+    .hero-amount-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--amber);
+      font-weight: 700;
+    }
+
+    .hero-amount {
+      font-size: 26px;
+      font-weight: 800;
+      margin: 4px 0 14px;
+      letter-spacing: -0.5px;
+    }
+
+    .hero-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .hero-stat-item span {
+      display: block;
+      font-size: 10px;
+      color: #A0A6AE;
+    }
+
+    .hero-stat-item strong {
+      font-size: 12px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .quick-btn {
+      background-color: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 13px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .quick-btn:hover {
+      border-color: var(--amber);
+    }
+
+    .quick-btn:active {
+      transform: scale(0.97);
+    }
+
+    .quick-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background-color: var(--amber-soft);
+      color: #B47200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .quick-text strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-dark);
+      line-height: 1.2;
+    }
+
+    .quick-text span {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       TABS, FILTER BAR & LIST ITEM CARDS
+       ========================================================================= */
+    .pill-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .pill-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pill-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border-light);
+      background-color: #FFFFFF;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .pill-tab.active {
+      background-color: var(--amber);
+      color: var(--text-dark);
+      border-color: var(--amber);
+      box-shadow: 0 4px 12px rgba(245, 166, 35, 0.28);
+    }
+
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .filter-bar .form-control {
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+
+    .list-item-card {
+      background-color: #FFFFFF;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border-light);
+      box-shadow: 0 4px 14px rgba(17, 17, 17, 0.03);
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .item-thumb {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background-color: var(--amber-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--amber-border);
+    }
+
+    .item-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      cursor: pointer;
+    }
+
+    .item-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .item-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-dark);
+      word-break: break-word;
+    }
+
+    .item-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .item-amount {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin-top: 6px;
+    }
+
+    .admin-note-box {
+      margin-top: 6px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background-color: #F8F9FA;
+      border-left: 3px solid var(--amber);
+      font-size: 11px;
+      color: var(--text-body);
+    }
+
+    .verify-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* =========================================================================
+       KAMERA SELFIE LIVE BOX
+       ========================================================================= */
+    .camera-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background-color: #111111;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      border: 2px solid var(--border-light);
+    }
+
+    .camera-box video,
+    .camera-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .camera-overlay-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(17, 17, 17, 0.72);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+    }
+
+    /* =========================================================================
+       FLOATING BOTTOM NAVIGATION BAR (Gaya Referensi Gambar)
+       ========================================================================= */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: 72px;
+      background-color: #FFFFFF;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 8px;
+      z-index: 100;
+      box-shadow: 0 -6px 24px rgba(17, 17, 17, 0.06);
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 6px 10px;
+      transition: color 0.2s ease;
+    }
+
+    .nav-item.active {
+      color: var(--amber-hover);
+    }
+
+    .nav-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-center-btn {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #FFB800 0%, #F5A623 100%);
+      color: var(--text-dark);
+      border: 4px solid #FFFFFF;
+      box-shadow: var(--shadow-amber);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: -24px;
+      cursor: pointer;
+      transition: transform 0.16s ease;
+    }
+
+    .nav-center-btn:active {
+      transform: scale(0.93);
+    }
+  </style>
+</head>
+<body>
+  <!-- Custom Toast Notification -->
+  <div id="customToast" class="toast-banner"></div>
+
+  <!-- Modal Pratinjau Foto Resolusi Tinggi Google Drive -->
+  <div id="imageModal" class="modal-backdrop" onclick="closeImageModal()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <strong id="imageModalTitle" style="font-size:15px;">Foto Bukti</strong>
+        <button type="button" onclick="closeImageModal()" style="background:none;border:none;cursor:pointer;display:flex;align-items:center;"><i data-lucide="x" style="width:20px;height:20px;"></i></button>
+      </div>
+      <img id="imageModalPreview" src="" alt="Preview HD" style="width:100%;border-radius:14px;display:block;max-height:65vh;object-fit:contain;background:#111;">
+    </div>
+  </div>
+
+  <!-- Modal Verifikasi / Tolak Pengajuan Becer oleh Admin -->
+  <div id="verifyBecerModal" class="modal-backdrop" onclick="closeVerifyModal()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong id="verifyModalTitle" style="font-size:16px;display:flex;align-items:center;gap:6px;">
+          <i data-lucide="shield-check" style="width:18px;height:18px;color:var(--amber);"></i>
+          <span>Verifikasi Becer</span>
+        </strong>
+        <button type="button" onclick="closeVerifyModal()" style="background:none;border:none;cursor:pointer;display:flex;align-items:center;"><i data-lucide="x" style="width:20px;height:20px;"></i></button>
+      </div>
+      <p id="verifyModalDesc" style="font-size:12px;color:var(--text-muted);margin-bottom:14px;"></p>
+
+      <form onsubmit="event.preventDefault(); submitVerifyBecer();">
+        <input type="hidden" id="verifyBecerId">
+        <input type="hidden" id="verifyDecision">
+        <div class="form-group">
+          <label class="form-label" for="verifyAdminNote">Catatan Admin untuk Pekerja</label>
+          <textarea id="verifyAdminNote" class="form-control" rows="3" placeholder="Tulis catatan persetujuan atau alasan penolakan..." required></textarea>
+        </div>
+        <button type="submit" id="btnConfirmVerify" class="btn btn-primary">
+          Konfirmasi Keputusan
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- =====================================================================
+         VIEW 1: PORTAL LOGIN ADMIN & PEKERJA
+         ===================================================================== -->
+    <div id="loginView" class="login-screen">
+      <div class="brand-hero">
+        <div class="brand-logo-box" id="loginLogoBox">
+          <span class="brand-logo-initials">SB</span>
+        </div>
+        <h1 class="brand-title" id="loginCompanyName">Sabila Bordir</h1>
+        <p class="brand-subtitle" id="loginCompanySubtitle">Workshop Bordir Komputer & Konveksi</p>
+        <div class="role-badge-info">
+          <i data-lucide="shield-check" style="width:14px;height:14px;"></i>
+          <span>Portal Terpadu Admin & Pekerja</span>
+        </div>
+      </div>
+
+      <div class="card" style="padding:22px 18px;">
+        <form onsubmit="event.preventDefault(); handleLogin();">
+          <div class="form-group">
+            <label class="form-label" for="loginUsername">Username / ID Pekerja</label>
+            <input type="text" id="loginUsername" class="form-control" placeholder="Contoh: admin atau siti" required autocomplete="username">
+          </div>
+          <div class="form-group" style="margin-bottom:18px;">
+            <label class="form-label" for="loginPassword">Password / PIN</label>
+            <input type="password" id="loginPassword" class="form-control" placeholder="Masukkan password" required autocomplete="current-password">
+          </div>
+          <button type="submit" id="btnLoginSubmit" class="btn btn-primary">
+            <i data-lucide="log-in" style="width:17px;height:17px;"></i>
+            <span>Masuk ke Aplikasi</span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         VIEW 2: MAIN APPLICATION SHELL (SETELAH LOGIN)
+         ===================================================================== -->
+    <div id="mainAppView" class="hidden">
+      <!-- Top Sticky Header -->
+      <header class="top-header">
+        <div class="header-brand">
+          <div class="header-logo-mini" id="headerLogoBox">SB</div>
+          <div class="header-title-wrap">
+            <h1 id="headerCompanyName">Sabila Bordir</h1>
+            <span id="headerUserGreeting">Halo, Pengguna</span>
+          </div>
+        </div>
+        <span class="header-role-pill" id="headerRoleBadge">Pekerja</span>
+      </header>
+
+      <main class="content-area">
+        <!-- =================================================================
+             SECTION A: BERANDA / DASHBOARD MONITORING & PENGHASILAN
+             ================================================================= -->
+        <section id="secHome">
+          <div class="hero-finance-card">
+            <div class="hero-greeting" id="heroRoleDesc">Ringkasan Penghasilan & Produksi Anda</div>
+            <div class="hero-amount-label" id="heroMainLabel">Estimasi Penghasilan Bersih</div>
+            <div class="hero-amount" id="statNetIncome">Rp 0</div>
+            <div class="hero-stats-grid">
+              <div class="hero-stat-item">
+                <span>Upah Kotor</span>
+                <strong id="statGrossIncome">Rp 0</strong>
+              </div>
+              <div class="hero-stat-item">
+                <span>Sisa Becer</span>
+                <strong id="statTotalBecer" style="color:#FFB800;">Rp 0</strong>
+              </div>
+              <div class="hero-stat-item">
+                <span>Total Bordir</span>
+                <strong id="statTotalQty">0 Pcs</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tombol Aksi Cepat -->
+          <div class="quick-grid" id="quickActionsContainer">
+            <!-- Diisi dinamis sesuai role Admin / Pekerja -->
+          </div>
+
+          <!-- Tab Monitoring & Riwayat (Server-Side Filter + Pagination) -->
+          <div class="pill-tabs">
+            <button type="button" class="pill-tab active" id="tabBtnAbsensi" onclick="switchDataTab('absensi')">
+              <i data-lucide="scan-face" style="width:14px;height:14px;"></i>
+              <span>Daftar Hadir</span>
+            </button>
+            <button type="button" class="pill-tab" id="tabBtnKerja" onclick="switchDataTab('kerja')">
+              <i data-lucide="scissors" style="width:14px;height:14px;"></i>
+              <span>Hasil Kerja</span>
+            </button>
+            <button type="button" class="pill-tab" id="tabBtnBecer" onclick="switchDataTab('becer')">
+              <i data-lucide="wallet" style="width:14px;height:14px;"></i>
+              <span>Catatan Becer</span>
+              <span id="badgePendingBecer" class="badge badge-danger hidden" style="margin-left:2px;">0</span>
+            </button>
+          </div>
+
+          <div class="filter-bar">
+            <input type="text" id="filterSearchInput" class="form-control" placeholder="Cari nama / jenis / status..." onkeyup="debounceFilter()">
+            <input type="date" id="filterDateInput" class="form-control" onchange="resetAndLoadList()">
+          </div>
+
+          <div id="dynamicListContainer">
+            <!-- Kosong di HTML: diisi dinamis dari backend Google Sheets -->
+          </div>
+
+          <button type="button" id="btnLoadMore" class="btn btn-outline hidden" onclick="loadMoreItems()" style="margin-top:6px;">
+            Muat Data Sebelumnya...
+          </button>
+        </section>
+
+        <!-- =================================================================
+             SECTION B: ABSENSI SELFIE DI TEMPAT KERJA (KHUSUS PEKERJA)
+             ================================================================= -->
+        <section id="secAbsen" class="hidden">
+          <div class="card">
+            <h2 style="font-size:17px;font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:8px;">
+              <i data-lucide="camera" style="width:20px;height:20px;color:var(--amber);"></i>
+              <span>Absensi Selfie Workshop</span>
+            </h2>
+            <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px;">Ambil foto selfie langsung di tempat kerja. Foto otomatis tersimpan HD ke Google Drive.</p>
+
+            <div class="camera-box">
+              <video id="cameraVideo" autoplay playsinline></video>
+              <img id="selfiePreviewImg" class="hidden" alt="Hasil Selfie">
+              <div id="cameraFallbackBox" class="hidden" style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;background:#1A1D1F;color:#FFFFFF;">
+                <div style="width:52px;height:52px;border-radius:16px;background:rgba(245,166,35,0.18);color:var(--amber);display:flex;align-items:center;justify-content:center;margin-bottom:10px;">
+                  <i data-lucide="smartphone" style="width:26px;height:26px;"></i>
+                </div>
+                <strong style="font-size:14px;margin-bottom:4px;">Gunakan Kamera Depan HP</strong>
+                <span style="font-size:11px;color:#A0A6AE;line-height:1.4;">Browser membatasi pratinjau langsung di iframe. Tekan tombol <b>Buka Kamera HP</b> di bawah untuk selfie resolusi penuh.</span>
+              </div>
+              <canvas id="cameraCanvas" class="hidden"></canvas>
+              <div class="camera-overlay-badge" id="cameraStatusBadge">
+                <i data-lucide="radio" style="width:13px;height:13px;color:#EF4444;"></i>
+                <span>Kamera Live</span>
+              </div>
+            </div>
+
+            <!-- Input Kamera Asli Bawaan HP (Anti-Blokir Sandbox Iframe) -->
+            <input type="file" id="nativeSelfieInput" accept="image/*" capture="user" class="hidden" onchange="handleNativeSelfieCapture(this)">
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+              <button type="button" id="btnCaptureSelfie" class="btn btn-dark" onclick="captureSelfie()">
+                <i data-lucide="aperture" style="width:16px;height:16px;"></i>
+                <span>Jepret Live</span>
+              </button>
+              <button type="button" id="btnNativeCamera" class="btn btn-outline" style="border-color:var(--amber);background:var(--amber-soft);" onclick="triggerNativeCamera()">
+                <i data-lucide="camera" style="width:16px;height:16px;"></i>
+                <span>Buka Kamera HP</span>
+              </button>
+            </div>
+            <div style="margin-bottom:14px;text-align:right;">
+              <button type="button" id="btnRetakeSelfie" style="background:none;border:none;color:var(--text-muted);font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px;" onclick="startCamera()">
+                <i data-lucide="refresh-cw" style="width:13px;height:13px;"></i>
+                <span>Reset / Ulangi Kamera</span>
+              </button>
+            </div>
+
+            <form onsubmit="event.preventDefault(); handleSaveAbsensi();">
+              <div class="form-group">
+                <label class="form-label" for="absenTipe">Jenis Kehadiran</label>
+                <select id="absenTipe" class="form-control">
+                  <option value="Masuk">Absen Masuk Kerja</option>
+                  <option value="Pulang">Absen Pulang Kerja</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="absenKet">Catatan / Shift Mesin (Opsional)</label>
+                <input type="text" id="absenKet" class="form-control" placeholder="Contoh: Shift Pagi - Mesin 1">
+              </div>
+              <button type="submit" id="btnSubmitAbsen" class="btn btn-primary">
+                <i data-lucide="cloud-upload" style="width:17px;height:17px;"></i>
+                <span>Kirim Absensi & Upload Drive</span>
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <!-- =================================================================
+             SECTION C: INPUT HASIL PEKERJAAN BORDIR (KHUSUS PEKERJA)
+             ================================================================= -->
+        <section id="secKerja" class="hidden">
+          <div class="card">
+            <h2 style="font-size:17px;font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:8px;">
+              <i data-lucide="scissors" style="width:20px;height:20px;color:var(--amber);"></i>
+              <span>Catat Hasil Pekerjaan</span>
+            </h2>
+            <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px;">Catat jumlah bordir yang selesai dikerjakan untuk kalkulasi upah otomatis.</p>
+
+            <form onsubmit="event.preventDefault(); handleSaveHasilKerja();">
+              <div class="form-group">
+                <label class="form-label" for="kerjaJenis">Jenis / Motif Bordir</label>
+                <input type="text" id="kerjaJenis" class="form-control" placeholder="Contoh: Bordir Logo Dada Kemeja" required>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div class="form-group">
+                  <label class="form-label" for="kerjaQty">Jumlah (Pcs)</label>
+                  <input type="number" id="kerjaQty" class="form-control" min="1" placeholder="0" oninput="calcEstimasiUpah()" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="kerjaTarif">Tarif / Pcs (Rp)</label>
+                  <input type="number" id="kerjaTarif" class="form-control" min="100" placeholder="2500" oninput="calcEstimasiUpah()" required>
+                </div>
+              </div>
+
+              <div style="background:var(--amber-soft);border:1px solid var(--amber-border);padding:12px;border-radius:12px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:12px;font-weight:700;color:#8F5B00;">Total Upah Dihitung:</span>
+                <strong id="kerjaTotalPreview" style="font-size:16px;color:var(--text-dark);">Rp 0</strong>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="kerjaFotoInput">Foto Hasil Bordir (Opsional - Masuk Google Drive)</label>
+                <input type="file" id="kerjaFotoInput" class="form-control" accept="image/*" onchange="previewFileBase64(this, 'kerjaFotoPreview')">
+                <img id="kerjaFotoPreview" class="hidden" style="width:100%;max-height:180px;object-fit:cover;border-radius:12px;margin-top:8px;">
+              </div>
+
+              <button type="submit" id="btnSubmitKerja" class="btn btn-primary">
+                <i data-lucide="check-circle-2" style="width:17px;height:17px;"></i>
+                <span>Simpan Hasil Pekerjaan</span>
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <!-- =================================================================
+             SECTION C2: PENGAJUAN & CATATAN BECER PEKERJA
+             ================================================================= -->
+        <section id="secWorkerBecer" class="hidden">
+          <div class="card">
+            <h2 style="font-size:17px;font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:8px;">
+              <i data-lucide="wallet" style="width:20px;height:20px;color:var(--amber);"></i>
+              <span>Ajukan Becer / Kasbon</span>
+            </h2>
+            <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px;">Ajukan pinjaman harian. Pengajuan akan diverifikasi oleh Admin terlebih dahulu.</p>
+
+            <form onsubmit="event.preventDefault(); handleRequestWorkerBecer();">
+              <div class="form-group">
+                <label class="form-label" for="workerBecerNominal">Nominal Pengajuan (Rp)</label>
+                <input type="number" id="workerBecerNominal" class="form-control" min="5000" placeholder="Contoh: 50000" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="workerBecerKet">Keperluan / Alasan Pengajuan</label>
+                <input type="text" id="workerBecerKet" class="form-control" placeholder="Contoh: Keperluan makan & transportasi" required>
+              </div>
+              <button type="submit" id="btnSubmitWorkerBecer" class="btn btn-primary">
+                <i data-lucide="send" style="width:16px;height:16px;"></i>
+                <span>Kirim Pengajuan Becer</span>
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <!-- =================================================================
+             SECTION D: KHUSUS ADMIN (CATAT BECER, PEKERJA & PENGATURAN LOGO/NAMA)
+             ================================================================= -->
+        <section id="secAdminTools" class="hidden">
+          <!-- 1. Catatan Becer / Potongan Langsung oleh Admin -->
+          <div class="card">
+            <h2 style="font-size:16px;font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:8px;">
+              <i data-lucide="banknote" style="width:19px;height:19px;color:var(--amber);"></i>
+              <span>Catat Becer / Potongan Pekerja</span>
+            </h2>
+            <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px;">Untuk memverifikasi pengajuan pekerja, buka tab <b>Catatan Becer</b> di Beranda. Gunakan form ini untuk mencatat transaksi langsung.</p>
+
+            <form onsubmit="event.preventDefault(); handleSaveBecer();">
+              <div class="form-group">
+                <label class="form-label" for="becerWorkerSelect">Pilih Pekerja</label>
+                <select id="becerWorkerSelect" class="form-control" required>
+                  <option value="">-- Memuat Daftar Pekerja --</option>
+                </select>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div class="form-group">
+                  <label class="form-label" for="becerJenis">Jenis Catatan</label>
+                  <select id="becerJenis" class="form-control">
+                    <option value="Pinjam">Pinjam / Becer (+)</option>
+                    <option value="Bayar">Bayar / Potong (-)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="becerNominal">Nominal (Rp)</label>
+                  <input type="number" id="becerNominal" class="form-control" min="1000" placeholder="50000" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="becerKet">Keterangan & Catatan Admin</label>
+                <input type="text" id="becerKet" class="form-control" placeholder="Contoh: Potongan gaji mingguan / kasbon tunai" required>
+              </div>
+              <button type="submit" id="btnSubmitBecer" class="btn btn-primary">
+                <i data-lucide="save" style="width:16px;height:16px;"></i>
+                <span>Simpan Catatan Becer</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- 2. Tambah Akun Pekerja Baru -->
+          <div class="card">
+            <h2 style="font-size:16px;font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:8px;">
+              <i data-lucide="user-plus" style="width:19px;height:19px;color:var(--amber);"></i>
+              <span>Tambah Akun Pekerja Baru</span>
+            </h2>
+            <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">Buat akun login baru untuk operator bordir atau bagian finishing.</p>
+            <form onsubmit="event.preventDefault(); handleAddWorker();">
+              <div class="form-group">
+                <label class="form-label" for="newWorkerName">Nama Lengkap Pekerja</label>
+                <input type="text" id="newWorkerName" class="form-control" placeholder="Contoh: Rina Marlina" required>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div class="form-group">
+                  <label class="form-label" for="newWorkerUser">Username Login</label>
+                  <input type="text" id="newWorkerUser" class="form-control" placeholder="rina" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="newWorkerPass">Password Awal</label>
+                  <input type="text" id="newWorkerPass" class="form-control" value="123" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="newWorkerJob">Jabatan / Bagian</label>
+                <input type="text" id="newWorkerJob" class="form-control" placeholder="Operator Mesin Bordir">
+              </div>
+              <button type="submit" id="btnAddWorker" class="btn btn-dark">
+                <i data-lucide="plus-circle" style="width:16px;height:16px;"></i>
+                <span>Daftarkan Pekerja</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- 3. Pengaturan Identitas Perusahaan (Ganti Nama & Logo ke Drive) -->
+          <div class="card">
+            <h2 style="font-size:16px;font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:8px;">
+              <i data-lucide="building-2" style="width:19px;height:19px;color:var(--amber);"></i>
+              <span>Ganti Logo & Nama Aplikasi</span>
+            </h2>
+            <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px;">Logo baru akan diunggah langsung ke Google Drive agar tetap tajam.</p>
+
+            <form onsubmit="event.preventDefault(); handleSaveCompanySettings();">
+              <div class="form-group">
+                <label class="form-label" for="setCompanyName">Nama Perusahaan / Aplikasi</label>
+                <input type="text" id="setCompanyName" class="form-control" placeholder="Sabila Bordir" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="setCompanySub">Slogan / Sub-judul</label>
+                <input type="text" id="setCompanySub" class="form-control" placeholder="Workshop Bordir Komputer & Konveksi">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="setCompanyLogoInput">Upload Logo Baru (Resolusi Tinggi)</label>
+                <input type="file" id="setCompanyLogoInput" class="form-control" accept="image/*" onchange="previewFileBase64(this, 'companyLogoPreview')">
+                <img id="companyLogoPreview" class="hidden" style="width:76px;height:76px;object-fit:cover;border-radius:16px;margin-top:10px;border:2px solid var(--amber);">
+              </div>
+              <button type="submit" id="btnSaveCompany" class="btn btn-primary">
+                <i data-lucide="check" style="width:16px;height:16px;"></i>
+                <span>Simpan Pengaturan Perusahaan</span>
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <!-- =================================================================
+             SECTION E: PROFIL PENGGUNA
+             ================================================================= -->
+        <section id="secProfile" class="hidden">
+          <div class="card" style="text-align:center;">
+            <div style="width:84px;height:84px;border-radius:50%;margin:0 auto 10px;background:var(--amber-soft);border:3px solid var(--amber);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:28px;font-weight:800;color:var(--text-dark);" id="profileAvatarDisplay">
+              <i data-lucide="user" style="width:34px;height:34px;"></i>
+            </div>
+            <h2 id="profileDisplayName" style="font-size:18px;font-weight:800;">Nama Pengguna</h2>
+            <p id="profileDisplayJob" style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">Jabatan</p>
+            <span class="badge badge-amber" id="profileDisplayId">USR-000</span>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size:15px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:6px;">
+              <i data-lucide="user-cog" style="width:18px;height:18px;color:var(--amber);"></i>
+              <span>Edit Profil & Foto</span>
+            </h3>
+            <form onsubmit="event.preventDefault(); handleUpdateProfile();">
+              <div class="form-group">
+                <label class="form-label" for="profFotoInput">Ganti Foto Profil (Simpan ke Google Drive)</label>
+                <input type="file" id="profFotoInput" class="form-control" accept="image/*" onchange="previewFileBase64(this, 'profFotoPreview')">
+                <img id="profFotoPreview" class="hidden" style="width:68px;height:68px;border-radius:50%;object-fit:cover;margin-top:8px;border:2px solid var(--amber);">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="profNama">Nama Lengkap</label>
+                <input type="text" id="profNama" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="profHp">Nomor WhatsApp / HP</label>
+                <input type="tel" id="profHp" class="form-control" placeholder="0812...">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="profPass">Password Baru (Kosongkan jika tidak diubah)</label>
+                <input type="password" id="profPass" class="form-control" placeholder="******">
+              </div>
+              <button type="submit" id="btnSaveProfile" class="btn btn-primary">
+                <i data-lucide="save" style="width:16px;height:16px;"></i>
+                <span>Simpan Perubahan Profil</span>
+              </button>
+            </form>
+          </div>
+
+          <button type="button" class="btn btn-outline" style="color:var(--danger);border-color:#FECACA;" onclick="handleLogout()">
+            <i data-lucide="log-out" style="width:16px;height:16px;"></i>
+            <span>Keluar dari Akun (Logout)</span>
+          </button>
+        </section>
+      </main>
+
+      <!-- Floating Bottom Navigation Bar (Dinamis sesuai Role Admin / Pekerja) -->
+      <nav class="bottom-nav" id="bottomNavContainer">
+      </nav>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       KONFIGURASI API BACKEND GOOGLE APPS SCRIPT (TERHUBUNG OTOMATIS)
+       ========================================================================= */
+    var GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzwh8gv4KwSoFmIy861q6_2DJ1QTTxt5xr-BE2U6ddHKcotTrjfKmtJ8ewF1Lc3wfo/exec';
+
+    /* =========================================================================
+       STATE MANAGEMENT & SAFE DATA INITIALIZATION
+       ========================================================================= */
+    var currentUser = null;
+    var appConfig = {
+      NAMA_PERUSAHAAN: 'Sabila Bordir',
+      SUBTITLE_PERUSAHAAN: 'Workshop Bordir Komputer & Konveksi',
+      LOGO_URL: ''
+    };
+
+    var listState = {
+      tab: 'absensi',
+      offset: 0,
+      limit: 15,
+      hasMore: false,
+      items: []
+    };
+
+    var cameraStream = null;
+    var capturedSelfieBase64 = '';
+    var fileBase64Cache = {
+      kerjaFotoPreview: '',
+      companyLogoPreview: '',
+      profFotoPreview: ''
+    };
+    var searchTimer = null;
+
+    /**
+     * Bridge API Universal:
+     * Otomatis memakai google.script.run jika dibuka via Apps Script,
+     * atau memakai fetch() POST ke GAS_API_URL jika di-hosting di GitHub / Vercel!
+     */
+    function callBackendApi(action, payload, onSuccess, onError) {
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        var runner = google.script.run
+          .withSuccessHandler(function(res) {
+            if (onSuccess) onSuccess(res);
+          })
+          .withFailureHandler(function(err) {
+            if (onError) onError(err);
+            else showToast('Error koneksi: ' + err.message);
+          });
+
+        if (action === 'loginUser') {
+          runner.loginUser(payload.username, payload.password);
+        } else if (action === 'getInitialBranding' || action === 'getWorkerList') {
+          runner[action]();
+        } else {
+          runner[action](payload);
+        }
+        return;
+      }
+
+      if (GAS_API_URL && GAS_API_URL.indexOf('https://script.google.com/') === 0) {
+        fetch(GAS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: action, payload: payload || {} })
+        })
+        .then(function(response) {
+          return response.json();
+        })
+        .then(function(res) {
+          if (onSuccess) onSuccess(res);
+        })
+        .catch(function(err) {
+          if (onError) onError(err);
+          else showToast('Gagal terhubung ke server Google Sheets: ' + err.message);
+        });
+        return;
+      }
+
+      // Fallback Mode Pratinjau UI Lokal (jika GAS_API_URL belum diisi)
+      if (onError) {
+        onError({ message: 'PREVIEW_MODE' });
+      }
+    }
+
+    function refreshIcons() {
+      if (typeof lucide !== 'undefined' && lucide.createIcons) {
+        lucide.createIcons();
+      }
+    }
+
+    // Inisialisasi Branding & Ikon saat halaman pertama kali dimuat
+    window.addEventListener('DOMContentLoaded', function() {
+      refreshIcons();
+      callBackendApi('getInitialBranding', {}, function(res) {
+        if (res && res.success && res.config) {
+          applyBranding(res.config);
+        }
+      }, function() {});
+    });
+
+    function showToast(msg) {
+      var el = document.getElementById('customToast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(function() {
+        el.classList.remove('show');
+      }, 3200);
+    }
+
+    function formatRupiah(angka) {
+      var num = Number(angka || 0);
+      return 'Rp ' + num.toLocaleString('id-ID');
+    }
+
+    function applyBranding(cfg) {
+      appConfig = cfg;
+      var name = cfg.NAMA_PERUSAHAAN || 'Sabila Bordir';
+      var sub = cfg.SUBTITLE_PERUSAHAAN || 'Workshop Bordir Komputer & Konveksi';
+      var logo = cfg.LOGO_URL || '';
+
+      document.title = name + ' - Sistem Operasional & Absensi';
+      document.getElementById('loginCompanyName').textContent = name;
+      document.getElementById('loginCompanySubtitle').textContent = sub;
+      document.getElementById('headerCompanyName').textContent = name;
+
+      var setCompName = document.getElementById('setCompanyName');
+      var setCompSub = document.getElementById('setCompanySub');
+      if (setCompName) setCompName.value = name;
+      if (setCompSub) setCompSub.value = sub;
+
+      var initials = name.substring(0, 2).toUpperCase();
+      var loginBox = document.getElementById('loginLogoBox');
+      var headerBox = document.getElementById('headerLogoBox');
+
+      if (logo) {
+        loginBox.innerHTML = '<img src="' + logo + '" alt="Logo">';
+        headerBox.innerHTML = '<img src="' + logo + '" alt="Logo">';
+      } else {
+        loginBox.innerHTML = '<span class="brand-logo-initials">' + initials + '</span>';
+        headerBox.textContent = initials;
+      }
+    }
+
+    /* =========================================================================
+       1. LOGIN & NAVIGASI HALAMAN
+       ========================================================================= */
+    function handleLogin() {
+      var username = String(document.getElementById('loginUsername').value || '').trim();
+      var password = String(document.getElementById('loginPassword').value || '').trim();
+      var btn = document.getElementById('btnLoginSubmit');
+
+      if (!username || !password) {
+        showToast('Masukkan username dan password!');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> <span>Memeriksa Akun...</span>';
+
+      callBackendApi('loginUser', { username: username, password: password }, function(res) {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="log-in" style="width:17px;height:17px;"></i> <span>Masuk ke Aplikasi</span>';
+        refreshIcons();
+        if (res && res.success) {
+          currentUser = res.user;
+          if (res.config) applyBranding(res.config);
+          initAuthenticatedUI();
+          showToast('Selamat datang, ' + currentUser.namaLengkap + '!');
+        } else {
+          showToast(res ? res.message : 'Login gagal.');
+        }
+      }, function(err) {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="log-in" style="width:17px;height:17px;"></i> <span>Masuk ke Aplikasi</span>';
+        refreshIcons();
+        if (err && err.message === 'PREVIEW_MODE') {
+          var isDemoAdmin = username.toLowerCase() === 'admin';
+          currentUser = {
+            userId: isDemoAdmin ? 'USR-001' : 'USR-002',
+            username: username,
+            namaLengkap: isDemoAdmin ? 'Owner Sabila Bordir (Preview)' : 'Siti Aminah (Preview)',
+            role: isDemoAdmin ? 'Admin' : 'Pekerja',
+            jabatan: isDemoAdmin ? 'Pemilik / Admin' : 'Operator Mesin Bordir',
+            noHp: '081234567890',
+            fotoProfil: ''
+          };
+          initAuthenticatedUI();
+          showToast('Mode Pratinjau UI aktif (' + currentUser.role + ')');
+        } else {
+          showToast('Error koneksi: ' + (err ? err.message : 'Gagal menghubungi server'));
+        }
+      });
+    }
+
+    function initAuthenticatedUI() {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('mainAppView').classList.remove('hidden');
+
+      document.getElementById('headerUserGreeting').textContent = 'Halo, ' + currentUser.namaLengkap;
+      document.getElementById('headerRoleBadge').textContent = currentUser.role;
+
+      // Isi Profil
+      document.getElementById('profileDisplayName').textContent = currentUser.namaLengkap;
+      document.getElementById('profileDisplayJob').textContent = currentUser.jabatan + ' (' + currentUser.role + ')';
+      document.getElementById('profileDisplayId').textContent = currentUser.userId;
+      document.getElementById('profNama').value = currentUser.namaLengkap;
+      document.getElementById('profHp').value = currentUser.noHp || '';
+
+      var avatarBox = document.getElementById('profileAvatarDisplay');
+      if (currentUser.fotoProfil) {
+        avatarBox.innerHTML = '<img src="' + currentUser.fotoProfil + '" style="width:100%;height:100%;object-fit:cover;">';
+      } else {
+        avatarBox.textContent = currentUser.namaLengkap.substring(0, 1).toUpperCase();
+      }
+
+      var quickBox = document.getElementById('quickActionsContainer');
+      var navBox = document.getElementById('bottomNavContainer');
+
+      if (currentUser.role === 'Admin') {
+        // Akun Admin fokus penuh memonitor kehadiran, hasil pekerjaan, verifikasi becer & kelola perusahaan
+        document.getElementById('heroRoleDesc').textContent = 'Monitoring Kehadiran & Hasil Kerja Workshop';
+        document.getElementById('heroMainLabel').textContent = 'Total Nilai Produksi Bersih';
+
+        quickBox.innerHTML =
+          '<button type="button" class="quick-btn" onclick="switchDataTab(\'absensi\')">' +
+            '<div class="quick-icon"><i data-lucide="scan-face" style="width:20px;height:20px;"></i></div>' +
+            '<div class="quick-text"><strong>Monitor Hadir</strong><span>Cek selfie pekerja</span></div>' +
+          '</button>' +
+          '<button type="button" class="quick-btn" onclick="switchDataTab(\'kerja\')">' +
+            '<div class="quick-icon"><i data-lucide="clipboard-check" style="width:20px;height:20px;"></i></div>' +
+            '<div class="quick-text"><strong>Monitor Kerja</strong><span>Hasil bordir pekerja</span></div>' +
+          '</button>' +
+          '<button type="button" class="quick-btn" onclick="switchDataTab(\'becer\')">' +
+            '<div class="quick-icon"><i data-lucide="shield-check" style="width:20px;height:20px;"></i></div>' +
+            '<div class="quick-text"><strong>Verifikasi Becer</strong><span>ACC / Tolak kasbon</span></div>' +
+          '</button>' +
+          '<button type="button" class="quick-btn" onclick="navigateTo(\'secAdminTools\')">' +
+            '<div class="quick-icon"><i data-lucide="settings-2" style="width:20px;height:20px;"></i></div>' +
+            '<div class="quick-text"><strong>Kelola Usaha</strong><span>Logo, nama & akun</span></div>' +
+          '</button>';
+
+        navBox.innerHTML =
+          '<button type="button" class="nav-item active" id="navHome" onclick="navigateTo(\'secHome\')">' +
+            '<span class="nav-icon"><i data-lucide="layout-dashboard" style="width:20px;height:20px;"></i></span>' +
+            '<span>Monitoring</span>' +
+          '</button>' +
+          '<button type="button" class="nav-item" id="navBecerShortcut" onclick="navigateTo(\'secHome\'); switchDataTab(\'becer\');">' +
+            '<span class="nav-icon"><i data-lucide="wallet" style="width:20px;height:20px;"></i></span>' +
+            '<span>Becer</span>' +
+          '</button>' +
+          '<button type="button" class="nav-center-btn" title="Pengaturan Admin" onclick="navigateTo(\'secAdminTools\')">' +
+            '<i data-lucide="sliders-horizontal" style="width:22px;height:22px;"></i>' +
+          '</button>' +
+          '<button type="button" class="nav-item" id="navAdmin" onclick="navigateTo(\'secAdminTools\')">' +
+            '<span class="nav-icon"><i data-lucide="building-2" style="width:20px;height:20px;"></i></span>' +
+            '<span>Usaha</span>' +
+          '</button>' +
+          '<button type="button" class="nav-item" id="navProfile" onclick="navigateTo(\'secProfile\')">' +
+            '<span class="nav-icon"><i data-lucide="user-circle" style="width:20px;height:20px;"></i></span>' +
+            '<span>Profil</span>' +
+          '</button>';
+
+        loadWorkerDropdown();
+      } else {
+        // Akun Pekerja
+        document.getElementById('heroRoleDesc').textContent = 'Ringkasan Penghasilan & Produksi Anda';
+        document.getElementById('heroMainLabel').textContent = 'Estimasi Penghasilan Bersih';
+
+        quickBox.innerHTML =
+          '<button type="button" class="quick-btn" onclick="navigateTo(\'secAbsen\')">' +
+            '<div class="quick-icon"><i data-lucide="camera" style="width:20px;height:20px;"></i></div>' +
+            '<div class="quick-text"><strong>Absen Selfie</strong><span>Masuk / Pulang</span></div>' +
+          '</button>' +
+          '<button type="button" class="quick-btn" onclick="navigateTo(\'secKerja\')">' +
+            '<div class="quick-icon"><i data-lucide="scissors" style="width:20px;height:20px;"></i></div>' +
+            '<div class="quick-text"><strong>Catat Kerja</strong><span>Input hasil bordir</span></div>' +
+          '</button>' +
+          '<button type="button" class="quick-btn" onclick="navigateTo(\'secWorkerBecer\')">' +
+            '<div class="quick-icon"><i data-lucide="wallet" style="width:20px;height:20px;"></i></div>' +
+            '<div class="quick-text"><strong>Ajukan Becer</strong><span>Kasbon & status</span></div>' +
+          '</button>' +
+          '<button type="button" class="quick-btn" onclick="switchDataTab(\'becer\')">' +
+            '<div class="quick-icon"><i data-lucide="receipt-text" style="width:20px;height:20px;"></i></div>' +
+            '<div class="quick-text"><strong>Catatan Becer</strong><span>Riwayat & catatan</span></div>' +
+          '</button>';
+
+        navBox.innerHTML =
+          '<button type="button" class="nav-item active" id="navHome" onclick="navigateTo(\'secHome\')">' +
+            '<span class="nav-icon"><i data-lucide="home" style="width:20px;height:20px;"></i></span>' +
+            '<span>Beranda</span>' +
+          '</button>' +
+          '<button type="button" class="nav-item" id="navKerja" onclick="navigateTo(\'secKerja\')">' +
+            '<span class="nav-icon"><i data-lucide="scissors" style="width:20px;height:20px;"></i></span>' +
+            '<span>Hasil Kerja</span>' +
+          '</button>' +
+          '<button type="button" class="nav-center-btn" title="Absen Selfie" onclick="navigateTo(\'secAbsen\')">' +
+            '<i data-lucide="camera" style="width:22px;height:22px;"></i>' +
+          '</button>' +
+          '<button type="button" class="nav-item" id="navWorkerBecer" onclick="navigateTo(\'secWorkerBecer\')">' +
+            '<span class="nav-icon"><i data-lucide="wallet" style="width:20px;height:20px;"></i></span>' +
+            '<span>Becer</span>' +
+          '</button>' +
+          '<button type="button" class="nav-item" id="navProfile" onclick="navigateTo(\'secProfile\')">' +
+            '<span class="nav-icon"><i data-lucide="user-circle" style="width:20px;height:20px;"></i></span>' +
+            '<span>Profil</span>' +
+          '</button>';
+      }
+
+      refreshIcons();
+      navigateTo('secHome');
+      resetAndLoadList();
+    }
+
+    function navigateTo(sectionId) {
+      var sections = ['secHome', 'secAbsen', 'secKerja', 'secWorkerBecer', 'secAdminTools', 'secProfile'];
+      for (var i = 0; i < sections.length; i++) {
+        var el = document.getElementById(sections[i]);
+        if (el) el.classList.add('hidden');
+      }
+      var targetEl = document.getElementById(sectionId);
+      if (targetEl) targetEl.classList.remove('hidden');
+
+      var navItems = document.querySelectorAll('.nav-item');
+      for (var j = 0; j < navItems.length; j++) {
+        navItems[j].classList.remove('active');
+      }
+
+      if (sectionId === 'secHome' && document.getElementById('navHome')) document.getElementById('navHome').classList.add('active');
+      if (sectionId === 'secKerja' && document.getElementById('navKerja')) document.getElementById('navKerja').classList.add('active');
+      if (sectionId === 'secWorkerBecer' && document.getElementById('navWorkerBecer')) document.getElementById('navWorkerBecer').classList.add('active');
+      if (sectionId === 'secAdminTools' && document.getElementById('navAdmin')) document.getElementById('navAdmin').classList.add('active');
+      if (sectionId === 'secProfile' && document.getElementById('navProfile')) document.getElementById('navProfile').classList.add('active');
+
+      if (sectionId === 'secAbsen') {
+        startCamera();
+      } else {
+        stopCamera();
+      }
+      refreshIcons();
+    }
+
+    function handleLogout() {
+      stopCamera();
+      currentUser = null;
+      document.getElementById('mainAppView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+      document.getElementById('loginPassword').value = '';
+      showToast('Anda telah keluar dari aplikasi.');
+    }
+
+    /* =========================================================================
+       2. KAMERA SELFIE LIVE & KONVERSI GAMBAR RESOLUSI TINGGI KE BASE64
+       ========================================================================= */
+    function triggerNativeCamera() {
+      var input = document.getElementById('nativeSelfieInput');
+      if (input) {
+        input.value = '';
+        input.click();
+      }
+    }
+
+    function handleNativeSelfieCapture(inputEl) {
+      var file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+
+      var video = document.getElementById('cameraVideo');
+      var preview = document.getElementById('selfiePreviewImg');
+      var fallbackBox = document.getElementById('cameraFallbackBox');
+      var badge = document.getElementById('cameraStatusBadge');
+
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        var img = new Image();
+        img.onload = function() {
+          // Kompresi ringan agar resolusi tetap tajam HD namun cepat diunggah ke Drive
+          var maxDim = 1280;
+          var w = img.width;
+          var h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          var canvas = document.getElementById('cameraCanvas');
+          canvas.width = w;
+          canvas.height = h;
+          var ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+
+          capturedSelfieBase64 = canvas.toDataURL('image/jpeg', 0.9);
+          preview.src = capturedSelfieBase64;
+          video.classList.add('hidden');
+          fallbackBox.classList.add('hidden');
+          preview.classList.remove('hidden');
+          badge.innerHTML = '<i data-lucide="check-circle-2" style="width:13px;height:13px;color:#22C55E;"></i> <span>Foto Kamera HP Siap</span>';
+          refreshIcons();
+          stopCamera();
+          showToast('Foto selfie berhasil diambil dari kamera HP!');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function startCamera() {
+      var video = document.getElementById('cameraVideo');
+      var preview = document.getElementById('selfiePreviewImg');
+      var fallbackBox = document.getElementById('cameraFallbackBox');
+      var badge = document.getElementById('cameraStatusBadge');
+
+      capturedSelfieBase64 = '';
+      preview.classList.add('hidden');
+      fallbackBox.classList.add('hidden');
+      video.classList.remove('hidden');
+      badge.innerHTML = '<i data-lucide="radio" style="width:13px;height:13px;color:#EF4444;"></i> <span>Kamera Live</span>';
+      refreshIcons();
+
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } },
+          audio: false
+        })
+        .then(function(stream) {
+          cameraStream = stream;
+          video.srcObject = stream;
+        })
+        .catch(function(err) {
+          // Otomatis tampilkan panel panduan & tombol Kamera Depan HP saat sandbox iframe menolak getUserMedia
+          video.classList.add('hidden');
+          fallbackBox.classList.remove('hidden');
+          badge.innerHTML = '<i data-lucide="smartphone" style="width:13px;height:13px;color:#F5A623;"></i> <span>Mode Kamera HP</span>';
+          refreshIcons();
+        });
+      } else {
+        video.classList.add('hidden');
+        fallbackBox.classList.remove('hidden');
+        badge.innerHTML = '<i data-lucide="smartphone" style="width:13px;height:13px;color:#F5A623;"></i> <span>Mode Kamera HP</span>';
+        refreshIcons();
+      }
+    }
+
+    function stopCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(function(track) {
+          track.stop();
+        });
+        cameraStream = null;
+      }
+    }
+
+    function captureSelfie() {
+      var video = document.getElementById('cameraVideo');
+      var canvas = document.getElementById('cameraCanvas');
+      var preview = document.getElementById('selfiePreviewImg');
+      var badge = document.getElementById('cameraStatusBadge');
+
+      if (!video.videoWidth) {
+        showToast('Kamera belum siap, tunggu sebentar...');
+        return;
+      }
+
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      var ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      capturedSelfieBase64 = canvas.toDataURL('image/jpeg', 0.92);
+      preview.src = capturedSelfieBase64;
+      video.classList.add('hidden');
+      preview.classList.remove('hidden');
+      badge.innerHTML = '<i data-lucide="check-circle-2" style="width:13px;height:13px;color:#22C55E;"></i> <span>Foto Siap Dikirim</span>';
+      refreshIcons();
+      stopCamera();
+    }
+
+    function previewFileBase64(inputEl, previewImgId) {
+      var file = inputEl.files[0];
+      var previewEl = document.getElementById(previewImgId);
+      if (!file) {
+        fileBase64Cache[previewImgId] = '';
+        previewEl.classList.add('hidden');
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        fileBase64Cache[previewImgId] = e.target.result;
+        previewEl.src = e.target.result;
+        previewEl.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    /* =========================================================================
+       3. SUBMIT ABSENSI SELFIE (OPTIMISTIC UI + GOOGLE DRIVE)
+       ========================================================================= */
+    function handleSaveAbsensi() {
+      if (!capturedSelfieBase64) {
+        showToast('Silakan klik "Ambil Foto" selfie terlebih dahulu!');
+        return;
+      }
+
+      var tipe = String(document.getElementById('absenTipe').value);
+      var ket = String(document.getElementById('absenKet').value || '').trim();
+      var btn = document.getElementById('btnSubmitAbsen');
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> <span>Mengunggah ke Google Drive...</span>';
+
+      var payload = {
+        userId: currentUser.userId,
+        namaPekerja: currentUser.namaLengkap,
+        tipeAbsen: tipe,
+        keterangan: ket,
+        fotoBase64: capturedSelfieBase64
+      };
+
+      callBackendApi('submitAbsensiSelfie', payload, function(res) {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="cloud-upload" style="width:17px;height:17px;"></i> <span>Kirim Absensi & Upload Drive</span>';
+        refreshIcons();
+        if (res && res.success) {
+          showToast(res.message);
+          document.getElementById('absenKet').value = '';
+          capturedSelfieBase64 = '';
+          navigateTo('secHome');
+          if (listState.tab === 'absensi' && res.record) {
+            listState.items.unshift(res.record);
+            renderListItems();
+          } else {
+            switchDataTab('absensi');
+          }
+        } else {
+          showToast(res ? res.message : 'Gagal mengirim absensi.');
+        }
+      }, function(err) {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="cloud-upload" style="width:17px;height:17px;"></i> <span>Kirim Absensi & Upload Drive</span>';
+        refreshIcons();
+        if (err && err.message === 'PREVIEW_MODE') {
+          showToast('Simulasi Pratinjau: Absensi Selfie berhasil!');
+          navigateTo('secHome');
+        } else {
+          showToast('Error: ' + err.message);
+        }
+      });
+    }
+
+    /* =========================================================================
+       4. SUBMIT HASIL PEKERJAAN BORDIR (OPTIMISTIC UI)
+       ========================================================================= */
+    function calcEstimasiUpah() {
+      var qty = Number(document.getElementById('kerjaQty').value || 0);
+      var tarif = Number(document.getElementById('kerjaTarif').value || 0);
+      document.getElementById('kerjaTotalPreview').textContent = formatRupiah(qty * tarif);
+    }
+
+    function handleSaveHasilKerja() {
+      var jenis = String(document.getElementById('kerjaJenis').value || '').trim();
+      var qty = Number(document.getElementById('kerjaQty').value || 0);
+      var tarif = Number(document.getElementById('kerjaTarif').value || 0);
+      var fotoBase64 = fileBase64Cache.kerjaFotoPreview || '';
+      var btn = document.getElementById('btnSubmitKerja');
+
+      if (!jenis || qty <= 0 || tarif <= 0) {
+        showToast('Isi jenis bordir, jumlah pcs, dan tarif satuan!');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> <span>Menyimpan Hasil Kerja...</span>';
+
+      var payload = {
+        userId: currentUser.userId,
+        namaPekerja: currentUser.namaLengkap,
+        jenisBordir: jenis,
+        qty: qty,
+        tarif: tarif,
+        fotoBase64: fotoBase64
+      };
+
+      callBackendApi('submitHasilKerja', payload, function(res) {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="check-circle-2" style="width:17px;height:17px;"></i> <span>Simpan Hasil Pekerjaan</span>';
+        refreshIcons();
+        if (res && res.success) {
+          showToast(res.message);
+          document.getElementById('kerjaJenis').value = '';
+          document.getElementById('kerjaQty').value = '';
+          document.getElementById('kerjaTarif').value = '';
+          document.getElementById('kerjaFotoInput').value = '';
+          document.getElementById('kerjaFotoPreview').classList.add('hidden');
+          fileBase64Cache.kerjaFotoPreview = '';
+          calcEstimasiUpah();
+
+          navigateTo('secHome');
+          if (res.record) {
+            if (listState.tab === 'kerja') {
+              listState.items.unshift(res.record);
+              renderListItems();
+            } else {
+              switchDataTab('kerja');
+            }
+          }
+        } else {
+          showToast(res ? res.message : 'Gagal menyimpan hasil kerja.');
+        }
+      }, function(err) {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="check-circle-2" style="width:17px;height:17px;"></i> <span>Simpan Hasil Pekerjaan</span>';
+        refreshIcons();
+        if (err && err.message === 'PREVIEW_MODE') {
+          showToast('Simulasi Pratinjau: Hasil pekerjaan dicatat!');
+          navigateTo('secHome');
+        } else {
+          showToast('Error: ' + err.message);
+        }
+      });
+    }
+
+    /* =========================================================================
+       5. SISTEM BECER PEKERJA (PENGAJUAN) & ADMIN (VERIFIKASI / TOLAK + CATATAN)
+       ========================================================================= */
+    function handleRequestWorkerBecer() {
+      var nominal = Number(document.getElementById('workerBecerNominal').value || 0);
+      var ket = String(document.getElementById('workerBecerKet').value || '').trim();
+      var btn = document.getElementById('btnSubmitWorkerBecer');
+
+      if (nominal <= 0 || !ket) {
+        showToast('Masukkan nominal dan keperluan pengajuan becer!');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> <span>Mengirim Pengajuan...</span>';
+
+      var payload = {
+        userId: currentUser.userId,
+        namaPekerja: currentUser.namaLengkap,
+        jenisTransaksi: 'Pinjam',
+        nominal: nominal,
+        keterangan: ket
+      };
+
+      callBackendApi('requestBecerWorker', payload, function(res) {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="send" style="width:16px;height:16px;"></i> <span>Kirim Pengajuan Becer</span>';
+        refreshIcons();
+        if (res && res.success) {
+          showToast(res.message);
+          document.getElementById('workerBecerNominal').value = '';
+          document.getElementById('workerBecerKet').value = '';
+          navigateTo('secHome');
+          if (res.record) {
+            if (listState.tab === 'becer') {
+              listState.items.unshift(res.record);
+              renderListItems();
+            } else {
+              switchDataTab('becer');
+            }
+          }
+        } else {
+          showToast(res ? res.message : 'Gagal mengirim pengajuan.');
+        }
+      }, function(err) {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="send" style="width:16px;height:16px;"></i> <span>Kirim Pengajuan Becer</span>';
+        refreshIcons();
+        if (err && err.message === 'PREVIEW_MODE') {
+          showToast('Simulasi Pratinjau: Pengajuan becer terkirim!');
+          navigateTo('secHome');
+        } else {
+          showToast('Error: ' + err.message);
+        }
+      });
+    }
+
+    function openVerifyModal(idBecer, namaPekerja, nominal, decision) {
+      document.getElementById('verifyBecerId').value = idBecer;
+      document.getElementById('verifyDecision').value = decision;
+      document.getElementById('verifyAdminNote').value = '';
+
+      var titleEl = document.getElementById('verifyModalTitle');
+      var descEl = document.getElementById('verifyModalDesc');
+      var btnEl = document.getElementById('btnConfirmVerify');
+
+      if (decision === 'Disetujui') {
+        titleEl.innerHTML = '<i data-lucide="check-circle-2" style="width:18px;height:18px;color:var(--success);"></i> <span>Setujui Pengajuan Becer</span>';
+        btnEl.className = 'btn btn-success';
+        btnEl.textContent = 'Setujui & Simpan Catatan';
+      } else {
+        titleEl.innerHTML = '<i data-lucide="x-circle" style="width:18px;height:18px;color:var(--danger);"></i> <span>Tolak Pengajuan Becer</span>';
+        btnEl.className = 'btn btn-danger';
+        btnEl.textContent = 'Tolak & Kirim Catatan';
+      }
+
+      descEl.textContent = 'Pekerja: ' + namaPekerja + ' • Nominal: ' + formatRupiah(nominal);
+      document.getElementById('verifyBecerModal').classList.add('open');
+      refreshIcons();
+    }
+
+    function closeVerifyModal() {
+      document.getElementById('verifyBecerModal').classList.remove('open');
+    }
+
+    function submitVerifyBecer() {
+      var idBecer = String(document.getElementById('verifyBecerId').value || '').trim();
+      var keputusan = String(document.getElementById('verifyDecision').value || '').trim();
+      var catatanAdmin = String(document.getElementById('verifyAdminNote').value || '').trim();
+      var btn = document.getElementById('btnConfirmVerify');
+
+      if (!catatanAdmin) {
+        showToast('Tuliskan catatan untuk pekerja terlebih dahulu!');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> <span>Menyimpan Keputusan...</span>';
+
+      callBackendApi('verifyBecerByAdmin', {
+        idBecer: idBecer,
+        keputusan: keputusan,
+        catatanAdmin: catatanAdmin
+      }, function(res) {
+        btn.disabled = false;
+        if (res && res.success) {
+          closeVerifyModal();
+          showToast(res.message);
+          for (var i = 0; i < listState.items.length; i++) {
+            if (listState.items[i].idBecer === idBecer) {
+              listState.items[i].statusVerifikasi = keputusan;
+              listState.items[i].catatanAdmin = catatanAdmin;
+              break;
+            }
+          }
+          renderListItems();
+          fetchDataFromServer(false);
+        } else {
+          showToast(res ? res.message : 'Gagal memproses verifikasi.');
+        }
+      }, function(err) {
+        btn.disabled = false;
+        if (err && err.message === 'PREVIEW_MODE') {
+          closeVerifyModal();
+          showToast('Simulasi Pratinjau: Pengajuan ' + keputusan + '!');
+        } else {
+          showToast('Error: ' + err.message);
+        }
+      });
+    }
+
+    function loadWorkerDropdown() {
+      callBackendApi('getWorkerList', {}, function(res) {
+        var sel = document.getElementById('becerWorkerSelect');
+        if (res && res.success && res.workers) {
+          var html = '<option value="">-- Pilih Nama Pekerja --</option>';
+          for (var i = 0; i < res.workers.length; i++) {
+            var w = res.workers[i];
+            html += '<option value="' + w.userId + '|' + w.namaLengkap + '">' + w.namaLengkap + ' (' + w.jabatan + ')</option>';
+          }
+          sel.innerHTML = html;
+        }
+      }, function() {});
+    }
+
+    function handleSaveBecer() {
+      var workerVal = String(document.getElementById('becerWorkerSelect').value || '');
+      var jenis = String(document.getElementById('becerJenis').value || 'Pinjam');
+      var nominal = Number(document.getElementById('becerNominal').value || 0);
+      var ket = String(document.getElementById('becerKet').value || '').trim();
+      var btn = document.getElementById('btnSubmitBecer');
+
+      if (!workerVal || nominal <= 0) {
+        showToast('Pilih pekerja dan isi nominal becer!');
+        return;
+      }
+
+      var parts = workerVal.split('|');
+      var payload = {
+        userId: parts[0],
+        namaPekerja: parts[1] || '',
+        jenisTransaksi: jenis,
+        nominal: nominal,
+        keterangan: ket,
+        catatanAdmin: 'Dicatat langsung oleh Admin'
+      };
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> <span>Menyimpan Becer...</span>';
+
+      callBackendApi('submitBecerHutang', payload, function(res) {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="save" style="width:16px;height:16px;"></i> <span>Simpan Catatan Becer</span>';
+        refreshIcons();
+        if (res && res.success) {
+          showToast(res.message);
+          document.getElementById('becerNominal').value = '';
+          document.getElementById('becerKet').value = '';
+          navigateTo('secHome');
+          switchDataTab('becer');
+        } else {
+          showToast(res ? res.message : 'Gagal menyimpan becer.');
+        }
+      }, function(err) {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="save" style="width:16px;height:16px;"></i> <span>Simpan Catatan Becer</span>';
+        refreshIcons();
+        if (err && err.message === 'PREVIEW_MODE') {
+          showToast('Simulasi Pratinjau: Catatan becer tersimpan!');
+        } else {
+          showToast('Error: ' + err.message);
+        }
+      });
+    }
+
+    function handleAddWorker() {
+      var nama = String(document.getElementById('newWorkerName').value || '').trim();
+      var user = String(document.getElementById('newWorkerUser').value || '').trim();
+      var pass = String(document.getElementById('newWorkerPass').value || '123').trim();
+      var job = String(document.getElementById('newWorkerJob').value || 'Operator Mesin Bordir').trim();
+      var btn = document.getElementById('btnAddWorker');
+
+      if (!nama || !user) {
+        showToast('Nama lengkap dan username wajib diisi!');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> <span>Mendaftarkan...</span>';
+
+      callBackendApi('addNewWorker', {
+        namaLengkap: nama,
+        username: user,
+        password: pass,
+        jabatan: job
+      }, function(res) {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="plus-circle" style="width:16px;height:16px;"></i> <span>Daftarkan Pekerja</span>';
+        refreshIcons();
+        if (res && res.success) {
+          showToast(res.message);
+          document.getElementById('newWorkerName').value = '';
+          document.getElementById('newWorkerUser').value = '';
+          loadWorkerDropdown();
+        } else {
+          showToast(res ? res.message : 'Gagal mendaftarkan pekerja.');
+        }
+      }, function(err) {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="plus-circle" style="width:16px;height:16px;"></i> <span>Daftarkan Pekerja</span>';
+        refreshIcons();
+        if (err && err.message === 'PREVIEW_MODE') {
+          showToast('Simulasi Pratinjau: Pekerja baru ditambahkan!');
+        } else {
+          showToast('Error: ' + err.message);
+        }
+      });
+    }
+
+    function handleSaveCompanySettings() {
+      var nama = String(document.getElementById('setCompanyName').value || '').trim();
+      var sub = String(document.getElementById('setCompanySub').value || '').trim();
+      var logoBase64 = fileBase64Cache.companyLogoPreview || '';
+      var btn = document.getElementById('btnSaveCompany');
+
+      if (!nama) {
+        showToast('Nama perusahaan tidak boleh kosong!');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> <span>Mengunggah Logo ke Drive...</span>';
+
+      callBackendApi('updateCompanySettings', {
+        namaPerusahaan: nama,
+        subtitlePerusahaan: sub,
+        logoBase64: logoBase64
+      }, function(res) {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="check" style="width:16px;height:16px;"></i> <span>Simpan Pengaturan Perusahaan</span>';
+        refreshIcons();
+        if (res && res.success) {
+          applyBranding(res.config);
+          fileBase64Cache.companyLogoPreview = '';
+          document.getElementById('setCompanyLogoInput').value = '';
+          document.getElementById('companyLogoPreview').classList.add('hidden');
+          showToast(res.message);
+        } else {
+          showToast(res ? res.message : 'Gagal menyimpan pengaturan.');
+        }
+      }, function(err) {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="check" style="width:16px;height:16px;"></i> <span>Simpan Pengaturan Perusahaan</span>';
+        refreshIcons();
+        if (err && err.message === 'PREVIEW_MODE') {
+          applyBranding({
+            NAMA_PERUSAHAAN: nama,
+            SUBTITLE_PERUSAHAAN: sub,
+            LOGO_URL: logoBase64 || appConfig.LOGO_URL
+          });
+          showToast('Identitas perusahaan diperbarui!');
+        } else {
+          showToast('Error: ' + err.message);
+        }
+      });
+    }
+
+    /* =========================================================================
+       6. UPDATE PROFIL PENGGUNA
+       ========================================================================= */
+    function handleUpdateProfile() {
+      var nama = String(document.getElementById('profNama').value || '').trim();
+      var hp = String(document.getElementById('profHp').value || '').trim();
+      var pass = String(document.getElementById('profPass').value || '').trim();
+      var fotoBase64 = fileBase64Cache.profFotoPreview || '';
+      var btn = document.getElementById('btnSaveProfile');
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> <span>Menyimpan Profil...</span>';
+
+      callBackendApi('updateUserProfile', {
+        userId: currentUser.userId,
+        namaLengkap: nama,
+        noHp: hp,
+        newPassword: pass,
+        fotoBase64: fotoBase64
+      }, function(res) {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="save" style="width:16px;height:16px;"></i> <span>Simpan Perubahan Profil</span>';
+        refreshIcons();
+        if (res && res.success && res.updatedUser) {
+          currentUser = res.updatedUser;
+          initAuthenticatedUI();
+          document.getElementById('profPass').value = '';
+          fileBase64Cache.profFotoPreview = '';
+          document.getElementById('profFotoPreview').classList.add('hidden');
+          showToast(res.message);
+        } else {
+          showToast(res ? res.message : 'Gagal memperbarui profil.');
+        }
+      }, function(err) {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="save" style="width:16px;height:16px;"></i> <span>Simpan Perubahan Profil</span>';
+        refreshIcons();
+        if (err && err.message === 'PREVIEW_MODE') {
+          showToast('Profil diperbarui (Mode Pratinjau)!');
+        } else {
+          showToast('Error: ' + err.message);
+        }
+      });
+    }
+
+    /* =========================================================================
+       7. SERVER-SIDE PAGINATION, LAZY LOADING & SAFE DOM RENDERING
+       ========================================================================= */
+    function switchDataTab(tabName) {
+      listState.tab = tabName;
+      document.getElementById('tabBtnAbsensi').classList.remove('active');
+      document.getElementById('tabBtnKerja').classList.remove('active');
+      document.getElementById('tabBtnBecer').classList.remove('active');
+
+      if (tabName === 'absensi') document.getElementById('tabBtnAbsensi').classList.add('active');
+      if (tabName === 'kerja') document.getElementById('tabBtnKerja').classList.add('active');
+      if (tabName === 'becer') document.getElementById('tabBtnBecer').classList.add('active');
+
+      resetAndLoadList();
+    }
+
+    function debounceFilter() {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(function() {
+        resetAndLoadList();
+      }, 350);
+    }
+
+    function formatInputDateToSheet(isoDate) {
+      if (!isoDate) return '';
+      var parts = isoDate.split('-');
+      if (parts.length !== 3) return '';
+      return parts[2] + '/' + parts[1] + '/' + parts[0];
+    }
+
+    function resetAndLoadList() {
+      listState.offset = 0;
+      listState.items = [];
+      document.getElementById('dynamicListContainer').innerHTML =
+        '<div style="text-align:center;padding:24px;color:var(--text-muted);font-size:13px;">Memuat data dari server...</div>';
+      fetchDataFromServer(false);
+    }
+
+    function loadMoreItems() {
+      listState.offset += listState.limit;
+      fetchDataFromServer(true);
+    }
+
+    function fetchDataFromServer(append) {
+      var searchVal = String(document.getElementById('filterSearchInput').value || '').trim();
+      var dateRaw = String(document.getElementById('filterDateInput').value || '').trim();
+      var filterDate = formatInputDateToSheet(dateRaw);
+
+      var params = {
+        role: currentUser.role,
+        userId: currentUser.userId,
+        tab: listState.tab,
+        search: searchVal,
+        filterDate: filterDate,
+        limit: listState.limit,
+        offset: listState.offset
+      };
+
+      callBackendApi('getDashboardAndList', params, function(res) {
+        if (res && res.success) {
+          if (res.summary) {
+            document.getElementById('statNetIncome').textContent = formatRupiah(res.summary.penghasilanBersih);
+            document.getElementById('statGrossIncome').textContent = formatRupiah(res.summary.totalUpahKotor);
+            document.getElementById('statTotalBecer').textContent = formatRupiah(res.summary.sisaBecer);
+            document.getElementById('statTotalQty').textContent = res.summary.totalQtyBordir + ' Pcs';
+
+            var badgePending = document.getElementById('badgePendingBecer');
+            if (badgePending) {
+              if (res.summary.pendingBecerCount > 0) {
+                badgePending.textContent = res.summary.pendingBecerCount;
+                badgePending.classList.remove('hidden');
+              } else {
+                badgePending.classList.add('hidden');
+              }
+            }
+          }
+
+          if (append) {
+            listState.items = listState.items.concat(res.items || []);
+          } else {
+            listState.items = res.items || [];
+          }
+          listState.hasMore = Boolean(res.hasMore);
+          renderListItems();
+        } else {
+          document.getElementById('dynamicListContainer').innerHTML =
+            '<div class="card" style="text-align:center;color:var(--danger);">Gagal memuat data.</div>';
+        }
+      }, function(err) {
+        if (err && err.message === 'PREVIEW_MODE') {
+          document.getElementById('dynamicListContainer').innerHTML =
+            '<div class="card" style="text-align:center;color:var(--text-muted);font-size:13px;">' +
+            'Mode pratinjau aktif. Tempelkan URL Web App Apps Script ke variabel <b>GAS_API_URL</b> untuk terhubung ke Google Sheets & Google Drive asli.' +
+            '</div>';
+        } else {
+          document.getElementById('dynamicListContainer').innerHTML =
+            '<div class="card" style="text-align:center;color:var(--danger);">Gagal memuat data dari server.</div>';
+        }
+      });
+    }
+
+    /**
+     * Render DOM menggunakan String Concatenation klasik (+ dan '...') tanpa Nested Template Literals
+     */
+    function renderListItems() {
+      var container = document.getElementById('dynamicListContainer');
+      var btnMore = document.getElementById('btnLoadMore');
+
+      if (listState.hasMore) {
+        btnMore.classList.remove('hidden');
+      } else {
+        btnMore.classList.add('hidden');
+      }
+
+      if (!listState.items || listState.items.length === 0) {
+        container.innerHTML =
+          '<div class="card" style="text-align:center;padding:28px 16px;color:var(--text-muted);font-size:13px;">' +
+          'Tidak ada catatan ditemukan untuk filter ini.' +
+          '</div>';
+        return;
+      }
+
+      var html = '';
+      for (var i = 0; i < listState.items.length; i++) {
+        var item = listState.items[i];
+
+        if (listState.tab === 'absensi') {
+          var thumbHtml = item.fotoUrl
+            ? '<img src="' + item.fotoUrl + '" alt="Selfie" onclick="openImageModal(\'' + item.fotoUrl + '\', \'Selfie: ' + item.namaPekerja + '\')">'
+            : '<i data-lucide="scan-face" style="width:24px;height:24px;color:var(--amber);"></i>';
+
+          html +=
+            '<div class="list-item-card">' +
+              '<div class="item-thumb">' + thumbHtml + '</div>' +
+              '<div class="item-body">' +
+                '<div class="item-top">' +
+                  '<span class="item-title">' + item.namaPekerja + '</span>' +
+                  '<span class="badge badge-success">' + item.tipeAbsen + '</span>' +
+                '</div>' +
+                '<div class="item-meta" style="display:flex;align-items:center;gap:4px;margin-top:2px;">' +
+                  '<i data-lucide="calendar-clock" style="width:13px;height:13px;"></i> ' +
+                  '<span>' + item.tanggal + ' • Masuk: <b>' + item.jamMasuk + '</b> | Pulang: <b>' + item.jamPulang + '</b></span>' +
+                '</div>' +
+                (item.keterangan ? '<div class="item-meta" style="margin-top:4px;">Catatan: ' + item.keterangan + '</div>' : '') +
+              '</div>' +
+            '</div>';
+        } else if (listState.tab === 'kerja') {
+          var kerjaThumb = item.fotoUrl
+            ? '<img src="' + item.fotoUrl + '" alt="Hasil" onclick="openImageModal(\'' + item.fotoUrl + '\', \'Hasil: ' + item.jenisBordir + '\')">'
+            : '<i data-lucide="scissors" style="width:24px;height:24px;color:var(--amber);"></i>';
+
+          html +=
+            '<div class="list-item-card">' +
+              '<div class="item-thumb">' + kerjaThumb + '</div>' +
+              '<div class="item-body">' +
+                '<div class="item-top">' +
+                  '<span class="item-title">' + item.jenisBordir + '</span>' +
+                  '<span class="badge badge-amber">' + item.qty + ' Pcs</span>' +
+                '</div>' +
+                '<div class="item-meta" style="display:flex;align-items:center;gap:4px;margin-top:2px;">' +
+                  '<i data-lucide="user-check" style="width:13px;height:13px;"></i> ' +
+                  '<span>' + item.namaPekerja + ' • ' + item.tanggal + ' (' + item.jamInput + ')</span>' +
+                '</div>' +
+                '<div class="item-amount">' + formatRupiah(item.totalUpah) + ' <span style="font-size:11px;font-weight:500;color:var(--text-muted);">(@ ' + formatRupiah(item.tarif) + ')</span></div>' +
+              '</div>' +
+            '</div>';
+        } else if (listState.tab === 'becer') {
+          var isPinjam = item.jenisTransaksi === 'Pinjam';
+          var stVerif = item.statusVerifikasi || 'Disetujui';
+          var statusBadgeClass = 'badge-warning';
+          var statusIcon = 'clock';
+
+          if (stVerif === 'Disetujui') {
+            statusBadgeClass = 'badge-success';
+            statusIcon = 'check-circle-2';
+          } else if (stVerif === 'Ditolak') {
+            statusBadgeClass = 'badge-danger';
+            statusIcon = 'x-circle';
+          }
+
+          var signPrefix = isPinjam ? '- ' : '+ ';
+          var amountColor = (stVerif === 'Ditolak') ? 'var(--text-muted)' : (isPinjam ? 'var(--danger)' : 'var(--success)');
+
+          var adminActionHtml = '';
+          if (currentUser && currentUser.role === 'Admin' && stVerif === 'Pending') {
+            adminActionHtml =
+              '<div class="verify-actions">' +
+                '<button type="button" class="btn btn-success btn-sm" onclick="openVerifyModal(\'' + item.idBecer + '\', \'' + item.namaPekerja + '\', ' + item.nominal + ', \'Disetujui\')">' +
+                  '<i data-lucide="check" style="width:14px;height:14px;"></i> <span>Setujui</span>' +
+                '</button>' +
+                '<button type="button" class="btn btn-danger btn-sm" onclick="openVerifyModal(\'' + item.idBecer + '\', \'' + item.namaPekerja + '\', ' + item.nominal + ', \'Ditolak\')">' +
+                  '<i data-lucide="x" style="width:14px;height:14px;"></i> <span>Tolak</span>' +
+                '</button>' +
+              '</div>';
+          }
+
+          var noteHtml = item.catatanAdmin
+            ? '<div class="admin-note-box"><b>Catatan Admin:</b> ' + item.catatanAdmin + '</div>'
+            : '';
+
+          html +=
+            '<div class="list-item-card">' +
+              '<div class="item-thumb"><i data-lucide="wallet" style="width:24px;height:24px;color:var(--amber);"></i></div>' +
+              '<div class="item-body">' +
+                '<div class="item-top">' +
+                  '<span class="item-title">' + item.namaPekerja + '</span>' +
+                  '<span class="badge ' + statusBadgeClass + '">' +
+                    '<i data-lucide="' + statusIcon + '" style="width:11px;height:11px;"></i> ' +
+                    '<span>' + stVerif + '</span>' +
+                  '</span>' +
+                '</div>' +
+                '<div class="item-meta" style="margin-top:2px;">' + item.tanggal + ' • ' + item.keterangan + '</div>' +
+                '<div class="item-amount" style="color:' + amountColor + ';">' +
+                  signPrefix + formatRupiah(item.nominal) +
+                '</div>' +
+                noteHtml +
+                adminActionHtml +
+              '</div>' +
+            '</div>';
+        }
+      }
+
+      container.innerHTML = html;
+      refreshIcons();
+    }
+
+    function openImageModal(url, title) {
+      if (!url) return;
+      document.getElementById('imageModalTitle').textContent = title || 'Foto Bukti HD';
+      document.getElementById('imageModalPreview').src = url;
+      document.getElementById('imageModal').classList.add('open');
+    }
+
+    function closeImageModal() {
+      document.getElementById('imageModal').classList.remove('open');
+    }
+  </script>
+</body>
+</html>
