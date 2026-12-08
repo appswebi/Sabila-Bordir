@@ -1266,72 +1266,104 @@
       profFotoPreview: ''
     };
     var searchTimer = null;
+    var SESSION_STORAGE_KEY = 'sabila_bordir_last_user_v1';
+    var navHistoryStack = ['secHome'];
+    var activeSectionId = 'secHome';
+    var lastBackPressTime = 0;
+
+    function saveUserSession(userObj) {
+      try {
+        if (userObj) {
+          localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(userObj));
+        }
+      } catch (e) {}
+    }
+
+    function loadSavedUserSession() {
+      try {
+        var raw = localStorage.getItem(SESSION_STORAGE_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function clearUserSession() {
+      try {
+        localStorage.removeItem(SESSION_STORAGE_KEY);
+      } catch (e) {}
+    }
 
     /**
      * Bridge API Universal:
-     * Otomatis memakai google.script.run jika dibuka via Apps Script,
-     * atau memakai fetch() POST ke GAS_API_URL jika di-hosting di GitHub / Vercel!
-     */
-    function callBackendApi(action, payload, onSuccess, onError) {
-      if (typeof google !== 'undefined' && google.script && google.script.run) {
-        var runner = google.script.run
-          .withSuccessHandler(function(res) {
-            if (onSuccess) onSuccess(res);
-          })
-          .withFailureHandler(function(err) {
-            if (onError) onError(err);
-            else showToast('Error koneksi: ' + err.message);
-          });
-
-        if (action === 'loginUser') {
-          runner.loginUser(payload.username, payload.password);
-        } else if (action === 'getInitialBranding' || action === 'getWorkerList') {
-          runner[action]();
-        } else {
-          runner[action](payload);
-        }
-        return;
-      }
-
-      if (GAS_API_URL && GAS_API_URL.indexOf('https://script.google.com/') === 0) {
-        fetch(GAS_API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: action, payload: payload || {} })
-        })
-        .then(function(response) {
-          return response.json();
-        })
-        .then(function(res) {
-          if (onSuccess) onSuccess(res);
-        })
-        .catch(function(err) {
-          if (onError) onError(err);
-          else showToast('Gagal terhubung ke server Google Sheets: ' + err.message);
-        });
-        return;
-      }
-
-      // Fallback Mode Pratinjau UI Lokal (jika GAS_API_URL belum diisi)
-      if (onError) {
-        onError({ message: 'PREVIEW_MODE' });
-      }
-    }
-
-    function refreshIcons() {
-      if (typeof lucide !== 'undefined' && lucide.createIcons) {
-        lucide.createIcons();
-      }
-    }
-
-    // Inisialisasi Branding & Ikon saat halaman pertama kali dimuat
+    // Inisialisasi Branding, Auto-Login Akun Terakhir & History Back Handler saat halaman dimuat
     window.addEventListener('DOMContentLoaded', function() {
       refreshIcons();
+
+      // Pasang state awal History API agar tombol Back HP tidak langsung keluar aplikasi
+      try {
+        window.history.replaceState({ sabilaApp: true, section: 'secHome' }, '');
+        window.history.pushState({ sabilaApp: true, section: 'secHome' }, '');
+      } catch (e) {}
+
+      // Cek apakah ada sesi akun terakhir yang tersimpan di perangkat
+      var savedUser = loadSavedUserSession();
+      if (savedUser && savedUser.userId && savedUser.role) {
+        currentUser = savedUser;
+        initAuthenticatedUI();
+      }
+
       callBackendApi('getInitialBranding', {}, function(res) {
         if (res && res.success && res.config) {
           applyBranding(res.config);
         }
       }, function() {});
+    });
+
+    // Tangkap tombol Kembali (Back) bawaan HP / Browser
+    window.addEventListener('popstate', function(event) {
+      if (!currentUser) return;
+
+      // 1. Jika ada modal terbuka, tutup modal terlebih dahulu
+      var imgModal = document.getElementById('imageModal');
+      var verModal = document.getElementById('verifyBecerModal');
+      if (imgModal && imgModal.classList.contains('open')) {
+        closeImageModal();
+        try { window.history.pushState({ sabilaApp: true, section: activeSectionId }, ''); } catch (e) {}
+        return;
+      }
+      if (verModal && verModal.classList.contains('open')) {
+        closeVerifyModal();
+        try { window.history.pushState({ sabilaApp: true, section: activeSectionId }, ''); } catch (e) {}
+        return;
+      }
+
+      // 2. Jika berada di sub-menu (bukan Beranda), kembali ke menu sebelumnya
+      if (navHistoryStack.length > 1) {
+        navHistoryStack.pop();
+        var prevSection = navHistoryStack[navHistoryStack.length - 1] || 'secHome';
+        navigateTo(prevSection, true);
+        try { window.history.pushState({ sabilaApp: true, section: prevSection }, ''); } catch (e) {}
+        return;
+      }
+
+      if (activeSectionId !== 'secHome') {
+        navHistoryStack = ['secHome'];
+        navigateTo('secHome', true);
+        try { window.history.pushState({ sabilaApp: true, section: 'secHome' }, ''); } catch (e) {}
+        return;
+      }
+
+      // 3. Jika sudah di Beranda Utama, butuh 2x tekan dalam 2 detik untuk keluar aplikasi
+      var now = Date.now();
+      if (now - lastBackPressTime < 2000) {
+        // Izinkan keluar pada tekanan kedua
+        return;
+      }
+      lastBackPressTime = now;
+      showToast('Tekan kembali sekali lagi untuk keluar aplikasi');
+      try { window.history.pushState({ sabilaApp: true, section: 'secHome' }, ''); } catch (e) {}
     });
 
     function showToast(msg) {
@@ -1399,6 +1431,7 @@
         refreshIcons();
         if (res && res.success) {
           currentUser = res.user;
+          saveUserSession(currentUser);
           if (res.config) applyBranding(res.config);
           initAuthenticatedUI();
           showToast('Selamat datang, ' + currentUser.namaLengkap + '!');
@@ -1420,6 +1453,7 @@
             noHp: '081234567890',
             fotoProfil: ''
           };
+          saveUserSession(currentUser);
           initAuthenticatedUI();
           showToast('Mode Pratinjau UI aktif (' + currentUser.role + ')');
         } else {
@@ -1543,11 +1577,12 @@
       }
 
       refreshIcons();
-      navigateTo('secHome');
+      navHistoryStack = ['secHome'];
+      navigateTo('secHome', true);
       resetAndLoadList();
     }
 
-    function navigateTo(sectionId) {
+    function navigateTo(sectionId, isBackNavigation) {
       var sections = ['secHome', 'secAbsen', 'secKerja', 'secWorkerBecer', 'secAdminTools', 'secProfile'];
       for (var i = 0; i < sections.length; i++) {
         var el = document.getElementById(sections[i]);
@@ -1555,6 +1590,18 @@
       }
       var targetEl = document.getElementById(sectionId);
       if (targetEl) targetEl.classList.remove('hidden');
+
+      if (!isBackNavigation && activeSectionId !== sectionId) {
+        if (sectionId === 'secHome') {
+          navHistoryStack = ['secHome'];
+        } else {
+          navHistoryStack.push(sectionId);
+        }
+        try {
+          window.history.pushState({ sabilaApp: true, section: sectionId }, '');
+        } catch (e) {}
+      }
+      activeSectionId = sectionId;
 
       var navItems = document.querySelectorAll('.nav-item');
       for (var j = 0; j < navItems.length; j++) {
@@ -1577,7 +1624,10 @@
 
     function handleLogout() {
       stopCamera();
+      clearUserSession();
       currentUser = null;
+      navHistoryStack = ['secHome'];
+      activeSectionId = 'secHome';
       document.getElementById('mainAppView').classList.add('hidden');
       document.getElementById('loginView').classList.remove('hidden');
       document.getElementById('loginPassword').value = '';
@@ -2169,6 +2219,7 @@
         refreshIcons();
         if (res && res.success && res.updatedUser) {
           currentUser = res.updatedUser;
+          saveUserSession(currentUser);
           initAuthenticatedUI();
           document.getElementById('profPass').value = '';
           fileBase64Cache.profFotoPreview = '';
