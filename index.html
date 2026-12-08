@@ -1295,8 +1295,91 @@
       } catch (e) {}
     }
 
+    function refreshIcons() {
+      if (typeof lucide !== 'undefined' && lucide.createIcons) {
+        try {
+          lucide.createIcons();
+        } catch (e) {}
+      }
+    }
+
     /**
      * Bridge API Universal:
+     * Menghubungkan frontend GitHub/Vercel ke Google Apps Script REST API (/exec)
+     * menggunakan fetch() dengan batas waktu (timeout) agar tidak pernah muter terus.
+     */
+    function callBackendApi(action, payload, onSuccess, onFailure) {
+      // 1. Jika dibuka langsung di dalam iframe Google Apps Script
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        var runner = google.script.run
+          .withSuccessHandler(function(res) {
+            if (onSuccess) onSuccess(res);
+          })
+          .withFailureHandler(function(err) {
+            if (onFailure) onFailure(err);
+          });
+
+        if (action === 'getInitialBranding') return runner.getInitialBranding();
+        if (action === 'loginUser') return runner.loginUser(payload.username, payload.password);
+        if (action === 'submitAbsensiSelfie') return runner.submitAbsensiSelfie(payload);
+        if (action === 'submitHasilKerja') return runner.submitHasilKerja(payload);
+        if (action === 'requestBecerWorker') return runner.requestBecerWorker(payload);
+        if (action === 'submitBecerHutang') return runner.submitBecerHutang(payload);
+        if (action === 'verifyBecerByAdmin') return runner.verifyBecerByAdmin(payload);
+        if (action === 'getDashboardAndList') return runner.getDashboardAndList(payload);
+        if (action === 'getWorkerList') return runner.getWorkerList();
+        if (action === 'addNewWorker') return runner.addNewWorker(payload);
+        if (action === 'updateUserProfile') return runner.updateUserProfile(payload);
+        if (action === 'updateCompanySettings') return runner.updateCompanySettings(payload);
+      }
+
+      // 2. Jika dibuka dari GitHub / Vercel (Standalone Web App)
+      if (!GAS_API_URL || GAS_API_URL.indexOf('https://script.google.com/') !== 0) {
+        if (onFailure) onFailure(new Error('PREVIEW_MODE'));
+        return;
+      }
+
+      var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      var timeoutId = setTimeout(function() {
+        if (controller) controller.abort();
+      }, 20000);
+
+      fetch(GAS_API_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8'
+        },
+        body: JSON.stringify({
+          action: action,
+          payload: payload || {}
+        }),
+        signal: controller ? controller.signal : undefined
+      })
+      .then(function(response) {
+        clearTimeout(timeoutId);
+        if (!response.ok) {
+          throw new Error('HTTP ' + response.status + ': Gagal menghubungi server Apps Script');
+        }
+        return response.text();
+      })
+      .then(function(rawText) {
+        var data;
+        try {
+          data = JSON.parse(rawText);
+        } catch (parseErr) {
+          throw new Error('Respons server bukan JSON. Pastikan code.gs sudah di-Deploy sebagai New Version.');
+        }
+        if (onSuccess) onSuccess(data);
+      })
+      .catch(function(err) {
+        clearTimeout(timeoutId);
+        var msg = (err && err.name === 'AbortError')
+          ? 'Koneksi timeout (20 detik). Periksa jaringan internet Anda.'
+          : (err ? err.message : 'Gagal terhubung ke server');
+        if (onFailure) onFailure(new Error(msg));
+      });
+    }
+
     // Inisialisasi Branding, Auto-Login Akun Terakhir & History Back Handler saat halaman dimuat
     window.addEventListener('DOMContentLoaded', function() {
       refreshIcons();
