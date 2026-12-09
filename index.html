@@ -670,6 +670,58 @@
       margin-top: 10px;
     }
 
+    .list-item-card.clickable {
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .list-item-card.clickable:hover {
+      border-color: var(--amber);
+      box-shadow: 0 6px 18px rgba(245, 166, 35, 0.14);
+    }
+
+    .list-item-card.clickable:active {
+      transform: scale(0.985);
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px dashed var(--border-light);
+      font-size: 13px;
+    }
+
+    .detail-row:last-child {
+      border-bottom: none;
+    }
+
+    .detail-row span {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .detail-row strong {
+      color: var(--text-dark);
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .notif-banner-admin {
+      background: linear-gradient(135deg, #FFF7E6 0%, #FFEBC2 100%);
+      border: 1.5px solid var(--amber);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 6px 18px rgba(245, 166, 35, 0.18);
+    }
+
     /* =========================================================================
        KAMERA SELFIE LIVE BOX
        ========================================================================= */
@@ -792,6 +844,41 @@
     </div>
   </div>
 
+  <!-- Modal Rincian Hasil Pekerjaan & Hapus Data -->
+  <div id="kerjaDetailModal" class="modal-backdrop" onclick="closeKerjaDetailModal()">
+    <div class="modal-card" onclick="event.stopPropagation()" style="max-height:88vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <strong style="font-size:16px;display:flex;align-items:center;gap:7px;">
+          <i data-lucide="file-text" style="width:18px;height:18px;color:var(--amber);"></i>
+          <span>Rincian Hasil Pekerjaan</span>
+        </strong>
+        <button type="button" onclick="closeKerjaDetailModal()" style="background:none;border:none;cursor:pointer;display:flex;align-items:center;">
+          <i data-lucide="x" style="width:20px;height:20px;"></i>
+        </button>
+      </div>
+
+      <div id="kerjaDetailBody" style="background:#F8F9FA;border-radius:14px;padding:12px 14px;margin-bottom:14px;border:1px solid var(--border-light);"></div>
+
+      <div id="kerjaDetailPhotoWrap" class="hidden" style="margin-bottom:14px;">
+        <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:6px;">Foto Hasil Bordir:</div>
+        <img id="kerjaDetailPhoto" src="" alt="Foto Hasil Bordir" style="width:100%;max-height:220px;object-fit:cover;border-radius:14px;border:1px solid var(--border-light);">
+      </div>
+
+      <div id="kerjaDeleteConfirmBox" class="hidden" style="background:var(--danger-soft);border:1px solid #FECACA;border-radius:14px;padding:12px;margin-bottom:12px;">
+        <p style="font-size:12px;font-weight:700;color:var(--danger);margin-bottom:8px;">Yakin ingin menghapus catatan ini secara permanen? Tindakan ini tidak dapat dibatalkan.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="toggleKerjaDeleteConfirm(false)">Batal</button>
+          <button type="button" id="btnConfirmDeleteKerja" class="btn btn-danger btn-sm" style="width:100%;" onclick="confirmDeleteHasilKerja()">Ya, Hapus</button>
+        </div>
+      </div>
+
+      <button type="button" id="btnTriggerDeleteKerja" class="btn btn-danger" onclick="toggleKerjaDeleteConfirm(true)">
+        <i data-lucide="trash-2" style="width:16px;height:16px;"></i>
+        <span>Hapus Catatan Ini</span>
+      </button>
+    </div>
+  </div>
+
   <!-- Modal Verifikasi / Tolak Pengajuan Becer oleh Admin -->
   <div id="verifyBecerModal" class="modal-backdrop" onclick="closeVerifyModal()">
     <div class="modal-card" onclick="event.stopPropagation()">
@@ -874,6 +961,20 @@
              SECTION A: BERANDA / DASHBOARD MONITORING & PENGHASILAN
              ================================================================= -->
         <section id="secHome">
+          <!-- Banner Izin Notifikasi HP Khusus Admin -->
+          <div id="adminNotifPermissionBanner" class="notif-banner-admin hidden">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="width:36px;height:36px;border-radius:10px;background:var(--amber);color:#111;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <i data-lucide="bell-ring" style="width:18px;height:18px;"></i>
+              </div>
+              <div>
+                <strong style="font-size:12px;display:block;color:var(--text-dark);">Aktifkan Notifikasi HP Admin</strong>
+                <span style="font-size:11px;color:var(--text-body);">Terima pemberitahuan langsung saat pekerja mengajukan becer.</span>
+              </div>
+            </div>
+            <button type="button" class="btn btn-dark btn-sm" onclick="requestAdminPushPermission()">Aktifkan</button>
+          </div>
+
           <div class="hero-finance-card">
             <div class="hero-greeting" id="heroRoleDesc">Ringkasan Penghasilan & Produksi Anda</div>
             <div class="hero-amount-label" id="heroMainLabel">Estimasi Penghasilan Bersih</div>
@@ -1010,6 +1111,17 @@
             <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px;">Catat jumlah bordir yang selesai dikerjakan untuk kalkulasi upah otomatis.</p>
 
             <form onsubmit="event.preventDefault(); handleSaveHasilKerja();">
+              <div class="form-group">
+                <label class="form-label" for="kerjaMesin">Pilih Jenis Mesin Bordir</label>
+                <select id="kerjaMesin" class="form-control" required>
+                  <option value="">-- Pilih Mesin --</option>
+                  <option value="Mesin 1">Mesin 1</option>
+                  <option value="Mesin 2">Mesin 2</option>
+                  <option value="Mesin 3">Mesin 3</option>
+                  <option value="Mesin 4">Mesin 4</option>
+                  <option value="Mesin 5">Mesin 5</option>
+                </select>
+              </div>
               <div class="form-group">
                 <label class="form-label" for="kerjaJenis">Jenis / Motif Bordir</label>
                 <input type="text" id="kerjaJenis" class="form-control" placeholder="Contoh: Bordir Logo Dada Kemeja" required>
@@ -1270,6 +1382,19 @@
     var navHistoryStack = ['secHome'];
     var activeSectionId = 'secHome';
     var lastBackPressTime = 0;
+    var selectedKerjaDetail = null;
+    var adminPollTimer = null;
+    var knownPendingBecerIds = {};
+    var isFirstBecerSync = true;
+
+    function escapeHtmlAttr(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/'/g, '&#39;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
 
     function saveUserSession(userObj) {
       try {
@@ -1323,6 +1448,7 @@
         if (action === 'loginUser') return runner.loginUser(payload.username, payload.password);
         if (action === 'submitAbsensiSelfie') return runner.submitAbsensiSelfie(payload);
         if (action === 'submitHasilKerja') return runner.submitHasilKerja(payload);
+        if (action === 'deleteHasilKerja') return runner.deleteHasilKerja(payload);
         if (action === 'requestBecerWorker') return runner.requestBecerWorker(payload);
         if (action === 'submitBecerHutang') return runner.submitBecerHutang(payload);
         if (action === 'verifyBecerByAdmin') return runner.verifyBecerByAdmin(payload);
@@ -1411,6 +1537,12 @@
       // 1. Jika ada modal terbuka, tutup modal terlebih dahulu
       var imgModal = document.getElementById('imageModal');
       var verModal = document.getElementById('verifyBecerModal');
+      var krjModal = document.getElementById('kerjaDetailModal');
+      if (krjModal && krjModal.classList.contains('open')) {
+        closeKerjaDetailModal();
+        try { window.history.pushState({ sabilaApp: true, section: activeSectionId }, ''); } catch (e) {}
+        return;
+      }
       if (imgModal && imgModal.classList.contains('open')) {
         closeImageModal();
         try { window.history.pushState({ sabilaApp: true, section: activeSectionId }, ''); } catch (e) {}
@@ -1614,8 +1746,13 @@
           '</button>';
 
         loadWorkerDropdown();
+        initAdminBecerNotificationSystem();
       } else {
         // Akun Pekerja
+        stopAdminBecerPolling();
+        var notifBanner = document.getElementById('adminNotifPermissionBanner');
+        if (notifBanner) notifBanner.classList.add('hidden');
+
         document.getElementById('heroRoleDesc').textContent = 'Ringkasan Penghasilan & Produksi Anda';
         document.getElementById('heroMainLabel').textContent = 'Estimasi Penghasilan Bersih';
 
@@ -1707,8 +1844,11 @@
 
     function handleLogout() {
       stopCamera();
+      stopAdminBecerPolling();
       clearUserSession();
       currentUser = null;
+      knownPendingBecerIds = {};
+      isFirstBecerSync = true;
       navHistoryStack = ['secHome'];
       activeSectionId = 'secHome';
       document.getElementById('mainAppView').classList.add('hidden');
@@ -1928,11 +2068,17 @@
     }
 
     function handleSaveHasilKerja() {
+      var mesin = String(document.getElementById('kerjaMesin').value || '').trim();
       var jenis = String(document.getElementById('kerjaJenis').value || '').trim();
       var qty = Number(document.getElementById('kerjaQty').value || 0);
       var tarif = Number(document.getElementById('kerjaTarif').value || 0);
       var fotoBase64 = fileBase64Cache.kerjaFotoPreview || '';
       var btn = document.getElementById('btnSubmitKerja');
+
+      if (!mesin) {
+        showToast('Pilih jenis mesin terlebih dahulu (Mesin 1 - 5)!');
+        return;
+      }
 
       if (!jenis || qty <= 0 || tarif <= 0) {
         showToast('Isi jenis bordir, jumlah pcs, dan tarif satuan!');
@@ -1945,6 +2091,7 @@
       var payload = {
         userId: currentUser.userId,
         namaPekerja: currentUser.namaLengkap,
+        jenisMesin: mesin,
         jenisBordir: jenis,
         qty: qty,
         tarif: tarif,
@@ -1957,6 +2104,7 @@
         refreshIcons();
         if (res && res.success) {
           showToast(res.message);
+          document.getElementById('kerjaMesin').value = '';
           document.getElementById('kerjaJenis').value = '';
           document.getElementById('kerjaQty').value = '';
           document.getElementById('kerjaTarif').value = '';
@@ -1970,6 +2118,7 @@
             if (listState.tab === 'kerja') {
               listState.items.unshift(res.record);
               renderListItems();
+              fetchDataFromServer(false);
             } else {
               switchDataTab('kerja');
             }
@@ -1982,12 +2131,225 @@
         btn.innerHTML = '<i data-lucide="check-circle-2" style="width:17px;height:17px;"></i> <span>Simpan Hasil Pekerjaan</span>';
         refreshIcons();
         if (err && err.message === 'PREVIEW_MODE') {
-          showToast('Simulasi Pratinjau: Hasil pekerjaan dicatat!');
+          showToast('Simulasi Pratinjau: Hasil pekerjaan (' + mesin + ') dicatat!');
           navigateTo('secHome');
         } else {
           showToast('Error: ' + err.message);
         }
       });
+    }
+
+    function openKerjaDetailModal(index) {
+      var item = listState.items[index];
+      if (!item) return;
+      selectedKerjaDetail = item;
+      toggleKerjaDeleteConfirm(false);
+
+      var detailHtml =
+        '<div class="detail-row"><span>ID Catatan</span><strong>' + escapeHtmlAttr(item.idKerja) + '</strong></div>' +
+        '<div class="detail-row"><span>Tanggal & Jam</span><strong>' + escapeHtmlAttr(item.tanggal) + ' • ' + escapeHtmlAttr(item.jamInput) + '</strong></div>' +
+        '<div class="detail-row"><span>Nama Pekerja</span><strong>' + escapeHtmlAttr(item.namaPekerja) + '</strong></div>' +
+        '<div class="detail-row"><span>Jenis Mesin</span><strong><span class="badge badge-amber">' + escapeHtmlAttr(item.jenisMesin || '-') + '</span></strong></div>' +
+        '<div class="detail-row"><span>Motif Bordir</span><strong>' + escapeHtmlAttr(item.jenisBordir) + '</strong></div>' +
+        '<div class="detail-row"><span>Jumlah Selesai</span><strong>' + Number(item.qty || 0) + ' Pcs</strong></div>' +
+        '<div class="detail-row"><span>Tarif Satuan</span><strong>' + formatRupiah(item.tarif) + '</strong></div>' +
+        '<div class="detail-row"><span>Total Upah</span><strong style="color:var(--success);font-size:15px;">' + formatRupiah(item.totalUpah) + '</strong></div>';
+
+      document.getElementById('kerjaDetailBody').innerHTML = detailHtml;
+
+      var photoWrap = document.getElementById('kerjaDetailPhotoWrap');
+      var photoImg = document.getElementById('kerjaDetailPhoto');
+      if (item.fotoUrl) {
+        photoImg.src = item.fotoUrl;
+        photoWrap.classList.remove('hidden');
+      } else {
+        photoImg.src = '';
+        photoWrap.classList.add('hidden');
+      }
+
+      document.getElementById('kerjaDetailModal').classList.add('open');
+      refreshIcons();
+    }
+
+    function closeKerjaDetailModal() {
+      document.getElementById('kerjaDetailModal').classList.remove('open');
+      selectedKerjaDetail = null;
+    }
+
+    function toggleKerjaDeleteConfirm(showConfirm) {
+      var confirmBox = document.getElementById('kerjaDeleteConfirmBox');
+      var triggerBtn = document.getElementById('btnTriggerDeleteKerja');
+      if (showConfirm) {
+        confirmBox.classList.remove('hidden');
+        triggerBtn.classList.add('hidden');
+      } else {
+        confirmBox.classList.add('hidden');
+        triggerBtn.classList.remove('hidden');
+      }
+    }
+
+    function confirmDeleteHasilKerja() {
+      if (!selectedKerjaDetail || !selectedKerjaDetail.idKerja) return;
+      var targetId = selectedKerjaDetail.idKerja;
+      var btn = document.getElementById('btnConfirmDeleteKerja');
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> <span>Menghapus...</span>';
+
+      callBackendApi('deleteHasilKerja', {
+        idKerja: targetId,
+        userId: currentUser.userId,
+        role: currentUser.role
+      }, function(res) {
+        btn.disabled = false;
+        btn.textContent = 'Ya, Hapus';
+        if (res && res.success) {
+          closeKerjaDetailModal();
+          showToast(res.message);
+          listState.items = listState.items.filter(function(row) {
+            return row.idKerja !== targetId;
+          });
+          renderListItems();
+          fetchDataFromServer(false);
+        } else {
+          showToast(res ? res.message : 'Gagal menghapus catatan hasil kerja.');
+        }
+      }, function(err) {
+        btn.disabled = false;
+        btn.textContent = 'Ya, Hapus';
+        if (err && err.message === 'PREVIEW_MODE') {
+          closeKerjaDetailModal();
+          showToast('Simulasi Pratinjau: Catatan ' + targetId + ' dihapus!');
+        } else {
+          showToast('Error: ' + err.message);
+        }
+      });
+    }
+
+    /* =========================================================================
+       4B. SISTEM NOTIFIKASI HP REAL-TIME KHUSUS ADMIN (PENGAJUAN BECER)
+       ========================================================================= */
+    function initAdminBecerNotificationSystem() {
+      var banner = document.getElementById('adminNotifPermissionBanner');
+      if (typeof Notification !== 'undefined') {
+        if (Notification.permission === 'default' && banner) {
+          banner.classList.remove('hidden');
+        } else if (banner) {
+          banner.classList.add('hidden');
+        }
+      }
+      startAdminBecerPolling();
+    }
+
+    function requestAdminPushPermission() {
+      var banner = document.getElementById('adminNotifPermissionBanner');
+      if (typeof Notification === 'undefined') {
+        showToast('Browser perangkat ini belum mendukung notifikasi sistem.');
+        if (banner) banner.classList.add('hidden');
+        return;
+      }
+      Notification.requestPermission().then(function(permission) {
+        if (banner) banner.classList.add('hidden');
+        if (permission === 'granted') {
+          showToast('Notifikasi HP Admin berhasil diaktifkan!');
+          triggerAdminPhoneNotification('Notifikasi Sabila Bordir Aktif', 'Anda akan menerima pemberitahuan setiap ada pengajuan becer pekerja.');
+        } else {
+          showToast('Izin notifikasi ditolak di pengaturan browser HP Anda.');
+        }
+      });
+    }
+
+    function triggerAdminPhoneNotification(title, bodyText) {
+      // Getar HP bila didukung perangkat mobile
+      if (typeof navigator !== 'undefined' && navigator.vibrate) {
+        try {
+          navigator.vibrate([200, 100, 200]);
+        } catch (e) {}
+      }
+
+      // Notifikasi sistem HP (Android / Desktop Chrome / PWA)
+      if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+        try {
+          var notif = new Notification(title, {
+            body: bodyText,
+            tag: 'sabila-becer-alert',
+            renotify: true
+          });
+          notif.onclick = function() {
+            window.focus();
+            navigateTo('secHome');
+            switchDataTab('becer');
+            notif.close();
+          };
+        } catch (e) {}
+      }
+    }
+
+    function processAdminPendingBecerAlerts(pendingList) {
+      if (!currentUser || currentUser.role !== 'Admin') return;
+      var list = pendingList || [];
+
+      if (isFirstBecerSync) {
+        for (var i = 0; i < list.length; i++) {
+          knownPendingBecerIds[list[i].idBecer] = true;
+        }
+        isFirstBecerSync = false;
+        if (list.length > 0) {
+          var latest = list[list.length - 1];
+          showToast('Ada ' + list.length + ' pengajuan becer menunggu verifikasi!');
+          triggerAdminPhoneNotification(
+            'Pengajuan Becer Menunggu (' + list.length + ')',
+            latest.namaPekerja + ' mengajukan becer ' + formatRupiah(latest.nominal)
+          );
+        }
+        return;
+      }
+
+      for (var j = 0; j < list.length; j++) {
+        var req = list[j];
+        if (!knownPendingBecerIds[req.idBecer]) {
+          knownPendingBecerIds[req.idBecer] = true;
+          var alertMsg = req.namaPekerja + ' mengajukan becer ' + formatRupiah(req.nominal) + ' (' + req.keterangan + ')';
+          showToast('Pengajuan Becer Baru: ' + req.namaPekerja + ' - ' + formatRupiah(req.nominal));
+          triggerAdminPhoneNotification('Pengajuan Becer Baru • ' + (appConfig.NAMA_PERUSAHAAN || 'Sabila Bordir'), alertMsg);
+        }
+      }
+    }
+
+    function startAdminBecerPolling() {
+      stopAdminBecerPolling();
+      adminPollTimer = setInterval(function() {
+        if (!currentUser || currentUser.role !== 'Admin') return;
+        callBackendApi('getDashboardAndList', {
+          role: 'Admin',
+          userId: currentUser.userId,
+          tab: 'becer',
+          search: '',
+          filterDate: '',
+          limit: 5,
+          offset: 0
+        }, function(res) {
+          if (res && res.success && res.summary) {
+            var badgePending = document.getElementById('badgePendingBecer');
+            if (badgePending) {
+              if (res.summary.pendingBecerCount > 0) {
+                badgePending.textContent = res.summary.pendingBecerCount;
+                badgePending.classList.remove('hidden');
+              } else {
+                badgePending.classList.add('hidden');
+              }
+            }
+            processAdminPendingBecerAlerts(res.summary.pendingBecerList || []);
+          }
+        }, function() {});
+      }, 25000);
+    }
+
+    function stopAdminBecerPolling() {
+      if (adminPollTimer) {
+        clearInterval(adminPollTimer);
+        adminPollTimer = null;
+      }
     }
 
     /* =========================================================================
@@ -2398,6 +2760,10 @@
                 badgePending.classList.add('hidden');
               }
             }
+
+            if (currentUser && currentUser.role === 'Admin') {
+              processAdminPendingBecerAlerts(res.summary.pendingBecerList || []);
+            }
           }
 
           if (append) {
@@ -2450,8 +2816,10 @@
         var item = listState.items[i];
 
         if (listState.tab === 'absensi') {
+          var safeAbsenImg = escapeHtmlAttr(item.fotoUrl);
+          var safeAbsenName = escapeHtmlAttr(item.namaPekerja);
           var thumbHtml = item.fotoUrl
-            ? '<img src="' + item.fotoUrl + '" alt="Selfie" onclick="openImageModal(\'' + item.fotoUrl + '\', \'Selfie: ' + item.namaPekerja + '\')">'
+            ? '<img src="' + safeAbsenImg + '" alt="Selfie" onclick="openImageModal(\'' + safeAbsenImg + '\', \'Selfie: ' + safeAbsenName + '\')">'
             : '<i data-lucide="scan-face" style="width:24px;height:24px;color:var(--amber);"></i>';
 
           html +=
@@ -2459,34 +2827,41 @@
               '<div class="item-thumb">' + thumbHtml + '</div>' +
               '<div class="item-body">' +
                 '<div class="item-top">' +
-                  '<span class="item-title">' + item.namaPekerja + '</span>' +
-                  '<span class="badge badge-success">' + item.tipeAbsen + '</span>' +
+                  '<span class="item-title">' + escapeHtmlAttr(item.namaPekerja) + '</span>' +
+                  '<span class="badge badge-success">' + escapeHtmlAttr(item.tipeAbsen) + '</span>' +
                 '</div>' +
                 '<div class="item-meta" style="display:flex;align-items:center;gap:4px;margin-top:2px;">' +
                   '<i data-lucide="calendar-clock" style="width:13px;height:13px;"></i> ' +
-                  '<span>' + item.tanggal + ' • Masuk: <b>' + item.jamMasuk + '</b> | Pulang: <b>' + item.jamPulang + '</b></span>' +
+                  '<span>' + escapeHtmlAttr(item.tanggal) + ' • Masuk: <b>' + escapeHtmlAttr(item.jamMasuk) + '</b> | Pulang: <b>' + escapeHtmlAttr(item.jamPulang) + '</b></span>' +
                 '</div>' +
-                (item.keterangan ? '<div class="item-meta" style="margin-top:4px;">Catatan: ' + item.keterangan + '</div>' : '') +
+                (item.keterangan ? '<div class="item-meta" style="margin-top:4px;">Catatan: ' + escapeHtmlAttr(item.keterangan) + '</div>' : '') +
               '</div>' +
             '</div>';
         } else if (listState.tab === 'kerja') {
+          var safeKerjaImg = escapeHtmlAttr(item.fotoUrl);
           var kerjaThumb = item.fotoUrl
-            ? '<img src="' + item.fotoUrl + '" alt="Hasil" onclick="openImageModal(\'' + item.fotoUrl + '\', \'Hasil: ' + item.jenisBordir + '\')">'
+            ? '<img src="' + safeKerjaImg + '" alt="Hasil">'
             : '<i data-lucide="scissors" style="width:24px;height:24px;color:var(--amber);"></i>';
 
           html +=
-            '<div class="list-item-card">' +
+            '<div class="list-item-card clickable" onclick="openKerjaDetailModal(' + i + ')">' +
               '<div class="item-thumb">' + kerjaThumb + '</div>' +
               '<div class="item-body">' +
                 '<div class="item-top">' +
-                  '<span class="item-title">' + item.jenisBordir + '</span>' +
-                  '<span class="badge badge-amber">' + item.qty + ' Pcs</span>' +
+                  '<span class="item-title">' + escapeHtmlAttr(item.jenisBordir) + '</span>' +
+                  '<div style="display:flex;gap:4px;align-items:center;flex-shrink:0;">' +
+                    '<span class="badge badge-warning">' + escapeHtmlAttr(item.jenisMesin || 'Mesin 1') + '</span>' +
+                    '<span class="badge badge-amber">' + item.qty + ' Pcs</span>' +
+                  '</div>' +
                 '</div>' +
                 '<div class="item-meta" style="display:flex;align-items:center;gap:4px;margin-top:2px;">' +
                   '<i data-lucide="user-check" style="width:13px;height:13px;"></i> ' +
-                  '<span>' + item.namaPekerja + ' • ' + item.tanggal + ' (' + item.jamInput + ')</span>' +
+                  '<span>' + escapeHtmlAttr(item.namaPekerja) + ' • ' + escapeHtmlAttr(item.tanggal) + ' (' + escapeHtmlAttr(item.jamInput) + ')</span>' +
                 '</div>' +
-                '<div class="item-amount">' + formatRupiah(item.totalUpah) + ' <span style="font-size:11px;font-weight:500;color:var(--text-muted);">(@ ' + formatRupiah(item.tarif) + ')</span></div>' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">' +
+                  '<div class="item-amount" style="margin-top:0;">' + formatRupiah(item.totalUpah) + ' <span style="font-size:11px;font-weight:500;color:var(--text-muted);">(@ ' + formatRupiah(item.tarif) + ')</span></div>' +
+                  '<span style="font-size:11px;font-weight:700;color:var(--amber-hover);display:inline-flex;align-items:center;gap:2px;">Rincian <i data-lucide="chevron-right" style="width:13px;height:13px;"></i></span>' +
+                '</div>' +
               '</div>' +
             '</div>';
         } else if (listState.tab === 'becer') {
@@ -2508,19 +2883,21 @@
 
           var adminActionHtml = '';
           if (currentUser && currentUser.role === 'Admin' && stVerif === 'Pending') {
+            var safeIdBecer = escapeHtmlAttr(item.idBecer);
+            var safeWorkerBecer = escapeHtmlAttr(item.namaPekerja);
             adminActionHtml =
               '<div class="verify-actions">' +
-                '<button type="button" class="btn btn-success btn-sm" onclick="openVerifyModal(\'' + item.idBecer + '\', \'' + item.namaPekerja + '\', ' + item.nominal + ', \'Disetujui\')">' +
+                '<button type="button" class="btn btn-success btn-sm" onclick="openVerifyModal(\'' + safeIdBecer + '\', \'' + safeWorkerBecer + '\', ' + Number(item.nominal || 0) + ', \'Disetujui\')">' +
                   '<i data-lucide="check" style="width:14px;height:14px;"></i> <span>Setujui</span>' +
                 '</button>' +
-                '<button type="button" class="btn btn-danger btn-sm" onclick="openVerifyModal(\'' + item.idBecer + '\', \'' + item.namaPekerja + '\', ' + item.nominal + ', \'Ditolak\')">' +
+                '<button type="button" class="btn btn-danger btn-sm" onclick="openVerifyModal(\'' + safeIdBecer + '\', \'' + safeWorkerBecer + '\', ' + Number(item.nominal || 0) + ', \'Ditolak\')">' +
                   '<i data-lucide="x" style="width:14px;height:14px;"></i> <span>Tolak</span>' +
                 '</button>' +
               '</div>';
           }
 
           var noteHtml = item.catatanAdmin
-            ? '<div class="admin-note-box"><b>Catatan Admin:</b> ' + item.catatanAdmin + '</div>'
+            ? '<div class="admin-note-box"><b>Catatan Admin:</b> ' + escapeHtmlAttr(item.catatanAdmin) + '</div>'
             : '';
 
           html +=
@@ -2528,13 +2905,13 @@
               '<div class="item-thumb"><i data-lucide="wallet" style="width:24px;height:24px;color:var(--amber);"></i></div>' +
               '<div class="item-body">' +
                 '<div class="item-top">' +
-                  '<span class="item-title">' + item.namaPekerja + '</span>' +
+                  '<span class="item-title">' + escapeHtmlAttr(item.namaPekerja) + '</span>' +
                   '<span class="badge ' + statusBadgeClass + '">' +
                     '<i data-lucide="' + statusIcon + '" style="width:11px;height:11px;"></i> ' +
-                    '<span>' + stVerif + '</span>' +
+                    '<span>' + escapeHtmlAttr(stVerif) + '</span>' +
                   '</span>' +
                 '</div>' +
-                '<div class="item-meta" style="margin-top:2px;">' + item.tanggal + ' • ' + item.keterangan + '</div>' +
+                '<div class="item-meta" style="margin-top:2px;">' + escapeHtmlAttr(item.tanggal) + ' • ' + escapeHtmlAttr(item.keterangan) + '</div>' +
                 '<div class="item-amount" style="color:' + amountColor + ';">' +
                   signPrefix + formatRupiah(item.nominal) +
                 '</div>' +
