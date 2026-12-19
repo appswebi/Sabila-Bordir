@@ -963,6 +963,8 @@
 
       <form onsubmit="event.preventDefault(); submitVerifyBecer();">
         <input type="hidden" id="verifyBecerId">
+        <input type="hidden" id="verifyBecerTanggal">
+        <input type="hidden" id="verifyBecerUserId">
         <input type="hidden" id="verifyDecision">
         <div class="form-group">
           <label class="form-label" for="verifyAdminNote">Catatan Admin untuk Pekerja</label>
@@ -2668,8 +2670,10 @@
       });
     }
 
-    function openVerifyModal(idBecer, namaPekerja, nominal, decision) {
+    function openVerifyModal(idBecer, tanggal, userId, namaPekerja, nominal, decision) {
       document.getElementById('verifyBecerId').value = idBecer;
+      document.getElementById('verifyBecerTanggal').value = tanggal || '';
+      document.getElementById('verifyBecerUserId').value = userId || '';
       document.getElementById('verifyDecision').value = decision;
       document.getElementById('verifyAdminNote').value = '';
 
@@ -2698,6 +2702,8 @@
 
     function submitVerifyBecer() {
       var idBecer = String(document.getElementById('verifyBecerId').value || '').trim();
+      var tanggal = String(document.getElementById('verifyBecerTanggal').value || '').trim();
+      var userId = String(document.getElementById('verifyBecerUserId').value || '').trim();
       var keputusan = String(document.getElementById('verifyDecision').value || '').trim();
       var catatanAdmin = String(document.getElementById('verifyAdminNote').value || '').trim();
       var btn = document.getElementById('btnConfirmVerify');
@@ -2709,6 +2715,8 @@
 
       callBackendApi('verifyBecerByAdmin', {
         idBecer: idBecer,
+        tanggal: tanggal,
+        userId: userId,
         keputusan: keputusan,
         catatanAdmin: catatanAdmin
       }, function(res) {
@@ -2717,7 +2725,11 @@
           closeVerifyModal();
           showToast(res.message);
           for (var i = 0; i < listState.items.length; i++) {
-            if (listState.items[i].idBecer === idBecer) {
+            if (
+              listState.items[i].idBecer === idBecer &&
+              (!tanggal || listState.items[i].tanggal === tanggal) &&
+              (!userId || listState.items[i].userId === userId)
+            ) {
               listState.items[i].statusVerifikasi = keputusan;
               listState.items[i].catatanAdmin = catatanAdmin;
               break;
@@ -3091,13 +3103,15 @@
           var adminActionHtml = '';
           if (currentUser && currentUser.role === 'Admin' && stVerif === 'Pending') {
             var safeIdBecer = escapeHtmlAttr(item.idBecer);
+            var safeTglBecer = escapeHtmlAttr(item.tanggal);
+            var safeUserIdBecer = escapeHtmlAttr(item.userId);
             var safeWorkerBecer = escapeHtmlAttr(item.namaPekerja);
             adminActionHtml =
               '<div class="verify-actions">' +
-                '<button type="button" class="btn btn-success btn-sm" onclick="openVerifyModal(\'' + safeIdBecer + '\', \'' + safeWorkerBecer + '\', ' + Number(item.nominal || 0) + ', \'Disetujui\')">' +
+                '<button type="button" class="btn btn-success btn-sm" onclick="openVerifyModal(\'' + safeIdBecer + '\', \'' + safeTglBecer + '\', \'' + safeUserIdBecer + '\', \'' + safeWorkerBecer + '\', ' + Number(item.nominal || 0) + ', \'Disetujui\')">' +
                   '<i data-lucide="check" style="width:14px;height:14px;"></i> <span>Setujui</span>' +
                 '</button>' +
-                '<button type="button" class="btn btn-danger btn-sm" onclick="openVerifyModal(\'' + safeIdBecer + '\', \'' + safeWorkerBecer + '\', ' + Number(item.nominal || 0) + ', \'Ditolak\')">' +
+                '<button type="button" class="btn btn-danger btn-sm" onclick="openVerifyModal(\'' + safeIdBecer + '\', \'' + safeTglBecer + '\', \'' + safeUserIdBecer + '\', \'' + safeWorkerBecer + '\', ' + Number(item.nominal || 0) + ', \'Ditolak\')">' +
                   '<i data-lucide="x" style="width:14px;height:14px;"></i> <span>Tolak</span>' +
                 '</button>' +
               '</div>';
