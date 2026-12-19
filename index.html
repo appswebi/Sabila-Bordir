@@ -1233,7 +1233,7 @@
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
                 <div class="form-group">
                   <label class="form-label" for="kerjaQty">Jumlah (Pcs)</label>
-                  <input type="number" id="kerjaQty" class="form-control" min="1" placeholder="0" oninput="calcEstimasiUpah()" required>
+                  <input type="text" inputmode="decimal" id="kerjaQty" class="form-control" placeholder="Contoh: 2,5 atau 10" oninput="calcEstimasiUpah()" required>
                 </div>
                 <div class="form-group">
                   <label class="form-label" for="kerjaTarif">Tarif / Pcs (Rp)</label>
@@ -1756,7 +1756,19 @@
 
     function formatRupiah(angka) {
       var num = Number(angka || 0);
-      return 'Rp ' + num.toLocaleString('id-ID');
+      return 'Rp ' + Math.round(num).toLocaleString('id-ID');
+    }
+
+    function parseDecimal(val) {
+      if (val === null || val === undefined) return 0;
+      var cleaned = String(val).trim().replace(',', '.');
+      var num = parseFloat(cleaned);
+      return isNaN(num) ? 0 : Math.round(num * 100) / 100;
+    }
+
+    function formatQty(val) {
+      var num = Math.round(Number(val || 0) * 100) / 100;
+      return num % 1 === 0 ? String(num) : String(num).replace('.', ',');
     }
 
     function applyBranding(cfg) {
@@ -2263,7 +2275,7 @@
        4. SUBMIT HASIL PEKERJAAN BORDIR, RINCIAN & HAPUS CATATAN SALAH
        ========================================================================= */
     function calcEstimasiUpah() {
-      var qty = Number(document.getElementById('kerjaQty').value || 0);
+      var qty = parseDecimal(document.getElementById('kerjaQty').value);
       var tarif = Number(document.getElementById('kerjaTarif').value || 0);
       document.getElementById('kerjaTotalPreview').textContent = formatRupiah(qty * tarif);
     }
@@ -2271,13 +2283,13 @@
     function handleSaveHasilKerja() {
       var mesin = String(document.getElementById('kerjaMesin').value || '').trim();
       var jenis = String(document.getElementById('kerjaJenis').value || '').trim();
-      var qty = Number(document.getElementById('kerjaQty').value || 0);
+      var qty = parseDecimal(document.getElementById('kerjaQty').value);
       var tarif = Number(document.getElementById('kerjaTarif').value || 0);
       var fotoBase64 = fileBase64Cache.kerjaFotoPreview || '';
       var btn = document.getElementById('btnSubmitKerja');
 
       if (!mesin || !jenis || qty <= 0 || tarif <= 0) {
-        return showToast('Pilih mesin, isi motif bordir, jumlah pcs, dan tarif satuan!');
+        return showToast('Pilih mesin, isi motif bordir, jumlah pcs (minimal > 0), dan tarif satuan!');
       }
 
       btn.disabled = true;
@@ -2336,7 +2348,7 @@
         '<div class="detail-row"><span>Nama Pekerja</span><strong>' + escapeHtmlAttr(item.namaPekerja) + '</strong></div>' +
         '<div class="detail-row"><span>Jenis Mesin</span><strong><span class="badge badge-dark">' + escapeHtmlAttr(item.jenisMesin || '-') + '</span></strong></div>' +
         '<div class="detail-row"><span>Motif Bordir</span><strong>' + escapeHtmlAttr(item.jenisBordir) + '</strong></div>' +
-        '<div class="detail-row"><span>Jumlah Selesai</span><strong>' + Number(item.qty || 0) + ' Pcs</strong></div>' +
+        '<div class="detail-row"><span>Jumlah Selesai</span><strong>' + formatQty(item.qty) + ' Pcs</strong></div>' +
         '<div class="detail-row"><span>Tarif Satuan</span><strong>' + formatRupiah(item.tarif) + '</strong></div>' +
         '<div class="detail-row"><span>Total Upah</span><strong style="color:var(--success);font-size:15px;">' + formatRupiah(item.totalUpah) + '</strong></div>';
 
@@ -2548,7 +2560,7 @@
           payrollState = res;
           document.getElementById('payrollTotalAmount').textContent = formatRupiah(res.totalUpah);
           document.getElementById('payrollTotalCount').textContent = res.count + ' catatan';
-          document.getElementById('payrollTotalPcs').textContent = res.totalQty;
+          document.getElementById('payrollTotalPcs').textContent = formatQty(res.totalQty);
 
           var actionBottom = document.getElementById('payrollActionBottom');
           if (res.count > 0) actionBottom.classList.remove('hidden');
@@ -2570,7 +2582,7 @@
                     '<span class="item-title">' + escapeHtmlAttr(it.jenisBordir) + '</span>' +
                     '<span class="badge badge-dark">' + escapeHtmlAttr(it.jenisMesin || '-') + '</span>' +
                   '</div>' +
-                  '<div class="item-meta" style="margin-top:2px;">' + escapeHtmlAttr(it.namaPekerja) + ' • ' + escapeHtmlAttr(it.tanggal) + ' (' + it.qty + ' Pcs)</div>' +
+                  '<div class="item-meta" style="margin-top:2px;">' + escapeHtmlAttr(it.namaPekerja) + ' • ' + escapeHtmlAttr(it.tanggal) + ' (' + formatQty(it.qty) + ' Pcs)</div>' +
                   '<div class="item-amount">' + formatRupiah(it.totalUpah) + '</div>' +
                 '</div>' +
               '</div>';
@@ -2985,7 +2997,7 @@
             document.getElementById('statNetIncome').textContent = formatRupiah(res.summary.penghasilanBersih);
             document.getElementById('statGrossIncome').textContent = formatRupiah(res.summary.totalUpahKotor);
             document.getElementById('statTotalBecer').textContent = formatRupiah(res.summary.sisaBecer);
-            document.getElementById('statTotalQty').textContent = res.summary.totalQtyBordir + ' Pcs';
+            document.getElementById('statTotalQty').textContent = formatQty(res.summary.totalQtyBordir) + ' Pcs';
 
             var badgePending = document.getElementById('badgePendingBecer');
             if (badgePending) {
@@ -3070,7 +3082,7 @@
                   '<span class="item-title">' + escapeHtmlAttr(item.jenisBordir) + '</span>' +
                   '<div style="display:flex;gap:4px;align-items:center;flex-shrink:0;">' +
                     '<span class="badge badge-dark">' + escapeHtmlAttr(item.jenisMesin || 'Mesin 1') + '</span>' +
-                    '<span class="badge badge-amber">' + item.qty + ' Pcs</span>' +
+                    '<span class="badge badge-amber">' + formatQty(item.qty) + ' Pcs</span>' +
                   '</div>' +
                 '</div>' +
                 '<div class="item-meta" style="display:flex;align-items:center;gap:4px;margin-top:2px;">' +
