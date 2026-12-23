@@ -1328,8 +1328,31 @@
               <span style="font-size:12px;font-weight:700;color:#8F5B00;">Total Upah Belum Dibayar:</span>
               <strong id="payrollTotalAmount" style="font-size:18px;color:var(--text-dark);">Rp 0</strong>
             </div>
-            <div style="font-size:11px;color:var(--text-body);">
+            <div style="font-size:11px;color:var(--text-body);margin-bottom:10px;">
               Total Item: <b id="payrollTotalCount">0 catatan</b> (<span id="payrollTotalPcs">0</span> Pcs)
+            </div>
+
+            <!-- Opsi Potong Becer Fleksibel (Muncul saat 1 pekerja dipilih) -->
+            <div id="payrollBecerOptionWrap" class="hidden" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--amber-border);">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px;">
+                <span style="color:var(--text-body);font-weight:600;">Sisa Becer Aktif Pekerja:</span>
+                <strong id="payrollWorkerSisaBecer" style="color:var(--danger);">Rp 0</strong>
+              </div>
+
+              <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--text-dark);cursor:pointer;margin-bottom:8px;">
+                <input type="checkbox" id="chkPotongBecer" style="width:16px;height:16px;accent-color:var(--amber);cursor:pointer;" onchange="updatePayrollCalculation()">
+                <span>Potong becer dulu sebelum dibayar?</span>
+              </label>
+
+              <div id="inputPotongBecerWrap" class="hidden" style="margin-bottom:10px;">
+                <label class="form-label" for="inputNominalPotongBecer" style="font-size:11px;margin-bottom:4px;">Nominal Potongan Becer (bisa disesuaikan kesepakatan):</label>
+                <input type="number" id="inputNominalPotongBecer" class="form-control" min="0" placeholder="0" oninput="updatePayrollCalculation()" style="padding:10px 12px;font-size:13px;">
+              </div>
+
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#FFFFFF;border-radius:10px;border:1px solid var(--amber-border);">
+                <span style="font-size:12px;font-weight:700;color:var(--text-body);">Total Bersih Dibayarkan:</span>
+                <strong id="payrollNetPayAmount" style="font-size:16px;color:var(--success);">Rp 0</strong>
+              </div>
             </div>
           </div>
 
@@ -1544,7 +1567,7 @@
 
     var machineArray = ['Mesin 1', 'Mesin 2', 'Mesin 3', 'Mesin 4', 'Mesin 5'];
     var selectedKerjaDetail = null;
-    var payrollState = { items: [], totalUpah: 0, count: 0, totalQty: 0 };
+    var payrollState = { items: [], totalUpah: 0, count: 0, totalQty: 0, sisaBecer: 0, namaPekerja: '' };
 
     var listState = {
       tab: 'absensi',
@@ -2562,6 +2585,23 @@
           document.getElementById('payrollTotalCount').textContent = res.count + ' catatan';
           document.getElementById('payrollTotalPcs').textContent = formatQty(res.totalQty);
 
+          var becerWrap = document.getElementById('payrollBecerOptionWrap');
+          var chkPotong = document.getElementById('chkPotongBecer');
+          var inputPotong = document.getElementById('inputNominalPotongBecer');
+          var sisaBecerEl = document.getElementById('payrollWorkerSisaBecer');
+
+          if (workerId && becerWrap) {
+            becerWrap.classList.remove('hidden');
+            sisaBecerEl.textContent = formatRupiah(res.sisaBecer || 0);
+            var defaultPotong = Math.min(Number(res.sisaBecer || 0), Number(res.totalUpah || 0));
+            inputPotong.value = defaultPotong > 0 ? defaultPotong : 0;
+            chkPotong.checked = false;
+            updatePayrollCalculation();
+          } else if (becerWrap) {
+            becerWrap.classList.add('hidden');
+            if (chkPotong) chkPotong.checked = false;
+          }
+
           var actionBottom = document.getElementById('payrollActionBottom');
           if (res.count > 0) actionBottom.classList.remove('hidden');
           else actionBottom.classList.add('hidden');
@@ -2597,12 +2637,42 @@
       });
     }
 
+    function updatePayrollCalculation() {
+      var chk = document.getElementById('chkPotongBecer');
+      var inputWrap = document.getElementById('inputPotongBecerWrap');
+      var inputNom = document.getElementById('inputNominalPotongBecer');
+      var netEl = document.getElementById('payrollNetPayAmount');
+      var totalUpah = Number(payrollState.totalUpah || 0);
+
+      if (chk && chk.checked) {
+        inputWrap.classList.remove('hidden');
+        var pot = Math.max(0, Number(inputNom.value || 0));
+        var bersih = Math.max(0, totalUpah - pot);
+        netEl.textContent = formatRupiah(bersih);
+      } else {
+        if (inputWrap) inputWrap.classList.add('hidden');
+        if (netEl) netEl.textContent = formatRupiah(totalUpah);
+      }
+    }
+
     function openConfirmPayModal() {
       if (!payrollState.count) return;
       var workerSel = document.getElementById('payWorkerSelect');
+      var workerId = workerSel.value || '';
       var workerText = workerSel.options[workerSel.selectedIndex].text;
+      var chk = document.getElementById('chkPotongBecer');
+      var isPotong = Boolean(workerId && chk && chk.checked);
+      var nomPotong = isPotong ? Math.max(0, Number(document.getElementById('inputNominalPotongBecer').value || 0)) : 0;
+      var bersih = Math.max(0, Number(payrollState.totalUpah || 0) - nomPotong);
+
+      var infoPotong = isPotong && nomPotong > 0
+        ? ' Potong Becer: ' + formatRupiah(nomPotong) + ' → Total Bersih Dibayarkan: ' + formatRupiah(bersih) + '.'
+        : ' Tidak dipotong becer (dibayar penuh: ' + formatRupiah(payrollState.totalUpah) + ').';
+
       document.getElementById('confirmPayDesc').textContent =
-        'Tandai LUNAS DIBAYAR untuk ' + payrollState.count + ' catatan pekerjaan (' + workerText + ') senilai ' + formatRupiah(payrollState.totalUpah) + '? Pekerjaan yang lunas akan otomatis hilang dari daftar monitoring dan dikurangi dari estimasi penghasilan bersih.';
+        'Tandai LUNAS DIBAYAR untuk ' + payrollState.count + ' catatan pekerjaan (' + workerText + ') senilai ' + formatRupiah(payrollState.totalUpah) + '?' +
+        infoPotong +
+        ' Pekerjaan yang lunas akan otomatis hilang dari daftar monitoring dan dikurangi dari estimasi penghasilan bersih.';
       document.getElementById('confirmPayModal').classList.add('open');
     }
 
@@ -2612,13 +2682,20 @@
 
     function executeMarkPayrollPaid() {
       var btn = document.getElementById('btnExecutePay');
+      var workerId = document.getElementById('payWorkerSelect').value || '';
+      var chk = document.getElementById('chkPotongBecer');
+      var isPotong = Boolean(workerId && chk && chk.checked);
+      var nomPotong = isPotong ? Math.max(0, Number(document.getElementById('inputNominalPotongBecer').value || 0)) : 0;
+
       btn.disabled = true;
       btn.innerHTML = '<span class="spinner"></span> Memproses...';
 
       callBackendApi('markPayrollPaid', {
-        workerId: document.getElementById('payWorkerSelect').value || '',
+        workerId: workerId,
         startDate: formatInputDateToSheet(document.getElementById('payStartDate').value),
-        endDate: formatInputDateToSheet(document.getElementById('payEndDate').value)
+        endDate: formatInputDateToSheet(document.getElementById('payEndDate').value),
+        potongBecer: isPotong,
+        nominalPotongBecer: nomPotong
       }, function(res) {
         btn.disabled = false;
         btn.textContent = 'Ya, Lunas Dibayar';
